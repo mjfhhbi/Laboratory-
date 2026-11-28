@@ -10,7 +10,9 @@ import {
   Check, 
   Copy, 
   Info,
-  Layers
+  Layers,
+  FlaskConical,
+  Beaker
 } from 'lucide-react';
 import { 
   convertUnit, 
@@ -65,6 +67,9 @@ export const UnitConverterTool: React.FC = () => {
     volume: <Droplet className="w-4 h-4" />,
     temperature: <Thermometer className="w-4 h-4" />,
     concentration: <Layers className="w-4 h-4" />,
+    molarity: <FlaskConical className="w-4 h-4" />,
+    normality: <Beaker className="w-4 h-4" />,
+    analytical_scale: <Gauge className="w-4 h-4" />,
     pressure: <Gauge className="w-4 h-4" />,
     time: <Clock className="w-4 h-4" />,
     percent: <Percent className="w-4 h-4" />,
@@ -75,7 +80,10 @@ export const UnitConverterTool: React.FC = () => {
     mass: { fa: 'جرم و وزن', en: 'Mass' },
     volume: { fa: 'حجم مایعات', en: 'Volume' },
     temperature: { fa: 'دما و حرارت', en: 'Temperature' },
-    concentration: { fa: 'غلظت محلول‌ها', en: 'Concentration' },
+    concentration: { fa: 'غلظت جرمی/حجمی', en: 'Concentration' },
+    molarity: { fa: 'مولاریته (M)', en: 'Molarity' },
+    normality: { fa: 'نرمالیته (N)', en: 'Normality' },
+    analytical_scale: { fa: 'مقیاس‌های آنالیز غذایی', en: 'Food Analytical Scales' },
     pressure: { fa: 'فشار و خلاء', en: 'Pressure' },
     time: { fa: 'زمان آزمون', en: 'Time' },
     percent: { fa: 'درصد و کسر', en: 'Percent' },

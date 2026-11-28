@@ -381,12 +381,71 @@ export function fitHerschelBulkleyModel(points: ShearDataPoint[]): ModelFittingR
     }
   }
 
-  // Fallback to Power Law if no better yield stress found
+  // Fallback to Power Law if scan produced no valid seed
   if (bestR2 === -Infinity || bestR2 < 0) {
     const pw = fitPowerLawModel(points);
     bestTau0 = 0;
     bestK = pw.parameters.K.value;
     bestN = pw.parameters.n.value;
+  }
+
+  // Continuous Nelder-Mead simplex refinement minimizing nonlinear SSE on actual stress points
+  const hbSse = (p: number[]): number => {
+    const [t0, kVal, nVal] = p;
+    if (t0 < 0 || kVal <= 1e-9 || nVal <= 0.02 || nVal > 2.5) return 1e30;
+    let sse = 0;
+    for (let i = 0; i < points.length; i++) {
+      const pred = t0 + kVal * Math.pow(points[i].shearRate, nVal);
+      const err = points[i].shearStress - pred;
+      sse += err * err;
+    }
+    return Number.isFinite(sse) ? sse : 1e30;
+  };
+
+  let simplex: Array<{ params: number[]; val: number }> = [
+    { params: [bestTau0, bestK, bestN], val: hbSse([bestTau0, bestK, bestN]) },
+    { params: [Math.max(0, bestTau0 + Math.max(0.5, 0.1 * bestTau0)), bestK, bestN], val: 0 },
+    { params: [bestTau0, bestK * 1.15, bestN], val: 0 },
+    { params: [bestTau0, bestK, Math.min(2.4, bestN * 1.1)], val: 0 }
+  ];
+  simplex.forEach((v) => { v.val = hbSse(v.params); });
+
+  for (let iter = 0; iter < 150; iter++) {
+    simplex.sort((a, b) => a.val - b.val);
+    if (Math.abs(simplex[3].val - simplex[0].val) < 1e-12) break;
+    const centroid = [0, 1, 2].map(
+      (idx) => (simplex[0].params[idx] + simplex[1].params[idx] + simplex[2].params[idx]) / 3.0
+    );
+    const worst = simplex[3];
+    const reflect = centroid.map((c, idx) => c + 1.0 * (c - worst.params[idx]));
+    const fReflect = hbSse(reflect);
+    if (fReflect < simplex[0].val) {
+      const expand = centroid.map((c, idx) => c + 2.0 * (reflect[idx] - c));
+      const fExpand = hbSse(expand);
+      simplex[3] = fExpand < fReflect ? { params: expand, val: fExpand } : { params: reflect, val: fReflect };
+    } else if (fReflect < simplex[2].val) {
+      simplex[3] = { params: reflect, val: fReflect };
+    } else {
+      const contract =
+        fReflect < worst.val
+          ? centroid.map((c, idx) => c + 0.5 * (reflect[idx] - c))
+          : centroid.map((c, idx) => c + 0.5 * (worst.params[idx] - c));
+      const fContract = hbSse(contract);
+      if (fContract < Math.min(fReflect, worst.val)) {
+        simplex[3] = { params: contract, val: fContract };
+      } else {
+        for (let i = 1; i <= 3; i++) {
+          simplex[i].params = simplex[i].params.map((val, idx) =>
+            simplex[0].params[idx] + 0.5 * (val - simplex[0].params[idx])
+          );
+          simplex[i].val = hbSse(simplex[i].params);
+        }
+      }
+    }
+  }
+  simplex.sort((a, b) => a.val - b.val);
+  if (simplex[0].val < 1e29) {
+    [bestTau0, bestK, bestN] = simplex[0].params;
   }
 
   const fittedStressPoints = points.map(p => {
@@ -515,15 +574,86 @@ export function calculatePipeHydraulics(
     tau_0 = model.parameters.tau_0c.value;
   }
 
-  // Metzner-Reed generalized parameters
+  // Handle stationary / zero-flow condition cleanly without division by zero
+  if (v <= 1e-12 || D <= 0) {
+    const zeroStaticDeltaP = rho * 9.81 * deltaZ;
+    return {
+      flowVelocityMs: 0,
+      volumetricFlowRateM3s: 0,
+      generalizedReynoldsNumber: 0,
+      flowRegimeFa: 'آرام (Laminar - Re < 2100)',
+      fanningFrictionFactor: 0,
+      darcyFrictionFactor: 0,
+      wallShearRateS1: 0,
+      wallShearStressPa: tau_0,
+      apparentViscosityAtWallPaS: K,
+      frictionPressureDropPa: 0,
+      frictionPressureDropKPa: 0,
+      totalDynamicHeadM: rho * 9.81 > 0 ? zeroStaticDeltaP / (rho * 9.81) : 0,
+      hydraulicPowerWatts: 0,
+      brakePowerWatts: 0,
+      electricMotorPowerKW: 0,
+      equationTrace: []
+    };
+  }
+
+  // Metzner-Reed generalized parameters (exact for Power-Law; baseline for Re estimation)
   const n_prime = n;
   const K_prime = K * Math.pow((3 * n + 1) / (4 * n), n);
+  const shearNom = (8 * v) / D;
 
-  // Generalized Reynolds Number Re_MR
-  // Re_MR = (D^n * v^(2-n) * rho) / (8^(n-1) * K')
+  // Solve exact laminar wall shear stress tau_w (> tau_0) from Rabinowitsch-Mooney pipe flow integral
+  const solveLaminarWallStress = (): number => {
+    if (tau_0 <= 0) {
+      return K_prime * Math.pow(shearNom, n);
+    }
+    const flowIntegral = (tauW: number): number => {
+      if (tauW <= tau_0) return 0;
+      if (model.modelType === 'casson') {
+        const r = tau_0 / tauW;
+        return (tauW / K) * (1.0 - (16.0 / 7.0) * Math.sqrt(r) + (4.0 / 3.0) * r - (1.0 / 21.0) * Math.pow(r, 4));
+      }
+      if (model.modelType === 'bingham_plastic' || Math.abs(n - 1.0) < 1e-9) {
+        const r = tau_0 / tauW;
+        return (tauW / K) * (1.0 - (4.0 / 3.0) * r + (1.0 / 3.0) * Math.pow(r, 4));
+      }
+      // Exact Herschel-Bulkley analytical pipe flow integral
+      const diff = tauW - tau_0;
+      const coeff = (4.0 * n * Math.pow(K, -1.0 / n)) / Math.pow(tauW, 3);
+      const poly =
+        (diff * diff) / (3.0 * n + 1.0) +
+        (2.0 * tau_0 * diff) / (2.0 * n + 1.0) +
+        (tau_0 * tau_0) / (n + 1.0);
+      return coeff * Math.pow(diff, (1.0 + n) / n) * poly;
+    };
+
+    let low = tau_0 * (1.0 + 1e-9) + 1e-9;
+    let high = tau_0 + Math.max(1.0, K_prime * Math.pow(shearNom, n) * 4.0);
+    while (flowIntegral(high) < shearNom && high < 1e12) {
+      high *= 2.0;
+    }
+    for (let iter = 0; iter < 80; iter++) {
+      const mid = 0.5 * (low + high);
+      if (flowIntegral(mid) < shearNom) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+      if (high - low <= 1e-11 * Math.max(1.0, mid)) break;
+    }
+    return 0.5 * (low + high);
+  };
+
+  // Baseline Metzner-Reed Reynolds number (and yield-corrected effective Re for laminar check)
   const numerator = Math.pow(D, n_prime) * Math.pow(v, 2 - n_prime) * rho;
   const denominator = Math.pow(8, n_prime - 1) * K_prime;
-  const Re_MR = denominator > 0 ? numerator / denominator : 1.0;
+  const Re_MR_base = denominator > 0 ? numerator / denominator : 1.0;
+
+  const dynamicPressure = (rho * v * v) / 2.0;
+  const laminarTauW = solveLaminarWallStress();
+  const laminarFanning = dynamicPressure > 0 ? laminarTauW / dynamicPressure : 0.005;
+  const Re_effective = laminarFanning > 0 ? 16.0 / laminarFanning : Re_MR_base;
+  const Re_MR = tau_0 > 0 ? Re_effective : Re_MR_base;
 
   // Determine flow regime
   let regime: PipeFlowResult['flowRegimeFa'] = 'آرام (Laminar - Re < 2100)';
@@ -533,26 +663,34 @@ export function calculatePipeHydraulics(
     regime = 'انتقالی (Transition - 2100 <= Re <= 4000)';
   }
 
-  // Fanning friction factor f
-  let f_fanning = 0.005;
+  // Fanning friction factor f and wall shear stress / rate
+  let f_fanning = laminarFanning;
+  let wallShearStress = laminarTauW;
+  let wallShearRate = shearNom * ((3 * n + 1) / (4 * n));
+
   if (Re_MR < 2100) {
-    f_fanning = 16.0 / Re_MR;
+    f_fanning = laminarFanning;
+    wallShearStress = laminarTauW;
+    if (model.modelType === 'casson') {
+      wallShearRate = Math.pow(Math.max(0, Math.sqrt(wallShearStress) - Math.sqrt(tau_0)), 2) / Math.max(1e-12, K);
+    } else {
+      wallShearRate = Math.pow(Math.max(0, wallShearStress - tau_0) / Math.max(1e-12, K), 1.0 / n);
+    }
   } else {
-    // Dodge-Metzner equation for non-Newtonian turbulent flow
-    // Approx: 1 / sqrt(f) = (4.0 / n^0.75) * log10(Re_MR * f^(1 - n/2)) - (0.4 / n^1.2)
-    // Smooth pipe Blasius approximation with power-law correction
+    // Dodge-Metzner / Blasius turbulent correlation
     f_fanning = 0.0791 / (Math.pow(Re_MR, 0.25) * Math.pow(n, 0.15));
+    wallShearStress = f_fanning * dynamicPressure;
+    if (model.modelType === 'casson') {
+      wallShearRate = Math.pow(Math.max(0, Math.sqrt(wallShearStress) - Math.sqrt(tau_0)), 2) / Math.max(1e-12, K);
+    } else {
+      wallShearRate = Math.pow(Math.max(0, wallShearStress - tau_0) / Math.max(1e-12, K), 1.0 / n);
+    }
   }
 
   const f_darcy = 4.0 * f_fanning;
-
-  // Wall Shear Rate & Wall Shear Stress
-  const wallShearRate = ((3 * n + 1) / (4 * n)) * ((8 * v) / D);
-  const wallShearStress = tau_0 + K * Math.pow(wallShearRate, n);
   const apparentViscosityAtWall = wallShearRate > 0 ? wallShearStress / wallShearRate : K;
 
-  // Frictional Pressure Drop: Delta P_f = 4 * f_fanning * (L/D) * (rho * v^2 / 2)
-  const dynamicPressure = (rho * v * v) / 2.0;
+  // Frictional Pressure Drop: Delta P_f = 4 * f_fanning * (L/D) * (rho * v^2 / 2) = 4 * tau_w * L / D
   const deltaP_f = 4.0 * f_fanning * (L / D) * dynamicPressure;
   const deltaP_f_kPa = deltaP_f / 1000.0;
 
@@ -578,16 +716,24 @@ export function calculatePipeHydraulics(
       result: `v = ${v.toFixed(3)}\\text{ m/s}`
     },
     {
-      title: 'شاخص‌های تعمیم‌یافته متزنر-رید (Metzner-Reed)',
-      latex: "n' = n, \\quad K' = K \\left( \\frac{3n+1}{4n} \\right)^n",
-      substitution: `K' = ${K.toFixed(4)} \\times \\left( \\frac{3(${n.toFixed(2)})+1}{4(${n.toFixed(2)})} \\right)^{${n.toFixed(2)}}`,
-      result: `K' = ${K_prime.toFixed(4)}\\text{ Pa}\\cdot\\text{s}^{n'}, \\; n' = ${n_prime.toFixed(3)}`
+      title: tau_0 > 0
+        ? 'حل انتگرال جریان لوله‌ای با تنش تسلیم (Buckingham-Reiner / Rabinowitsch-Mooney)'
+        : 'شاخص‌های تعمیم‌یافته متزنر-رید (Metzner-Reed)',
+      latex: tau_0 > 0
+        ? '\\tau_w > \\tau_0 \\; : \\; Q_{flow}(\\tau_w) = \\frac{8v}{D}'
+        : "n' = n, \\quad K' = K \\left( \\frac{3n+1}{4n} \\right)^n",
+      substitution: tau_0 > 0
+        ? `\\tau_0 = ${tau_0.toFixed(3)}\\text{ Pa}, \\; \\frac{8v}{D} = ${shearNom.toFixed(2)}\\text{ s}^{-1}`
+        : `K' = ${K.toFixed(4)} \\times \\left( \\frac{3(${n.toFixed(2)})+1}{4(${n.toFixed(2)})} \\right)^{${n.toFixed(2)}}`,
+      result: tau_0 > 0
+        ? `\\tau_w = ${wallShearStress.toFixed(2)}\\text{ Pa}, \\; \\dot{\\gamma}_w = ${wallShearRate.toFixed(2)}\\text{ s}^{-1}`
+        : `K' = ${K_prime.toFixed(4)}\\text{ Pa}\\cdot\\text{s}^{n'}, \\; n' = ${n_prime.toFixed(3)}`
     },
     {
       title: 'عدد رینولدز تعمیم‌یافته (Generalized Reynolds Re_MR)',
       latex: "\\text{Re}_{MR} = \\frac{D^{n'} v^{2 - n'} \\rho}{8^{n' - 1} K'}",
-      substitution: `\\text{Re}_{MR} = \\frac{(${D})^{${n.toFixed(2)}} \\times (${v.toFixed(2)})^{${(2 - n).toFixed(2)}} \\times ${rho}}{8^{${(n - 1).toFixed(2)}} \\times ${K_prime.toFixed(3)}}`,
-      result: `\\text{Re}_{MR} = ${Re_MR.toFixed(1)} \\implies \\text{${regime}}`
+      substitution: `\\text{Re}_{eff} = ${Re_MR.toFixed(1)}`,
+      result: `\\text{Re} = ${Re_MR.toFixed(1)} \\implies \\text{${regime}}`
     },
     {
       title: 'افت فشار اصطکاکی در لوله (Frictional Pressure Drop)',

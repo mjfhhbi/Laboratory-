@@ -13,7 +13,14 @@ import {
   TreatmentGroup 
 } from '../../types/statistics';
 import { calculateDescriptiveStats } from './descriptiveStats';
-import { fDistributionPValue, chiSquarePValue, studentizedRangeCriticalQ } from './distributions';
+import {
+  fDistributionPValue,
+  chiSquarePValue,
+  studentizedRangeCriticalQ,
+  studentizedRangePValue,
+  criticalT,
+  studentTPValue
+} from './distributions';
 
 export function calculateOneWayAnova(
   dataset: StatisticalDataset,
@@ -236,17 +243,18 @@ function calculatePostHoc(
     };
   }
 
-  // Harmonic mean of sample sizes (for unequal group sizes)
-  let sumInvN = 0;
-  groups.forEach((g) => {
-    sumInvN += 1 / g.n;
-  });
-  const harmonicN = k / sumInvN;
+  // Sort groups descending by mean to support rank-span calculation (Duncan MRT) and CLD
+  const sorted = [...groups].sort((a, b) => b.mean - a.mean);
+  const rankIndexMap = new Map<string, number>();
+  sorted.forEach((g, idx) => rankIndexMap.set(g.group.id, idx));
 
-  // Critical Studentized Range Q for Tukey
-  const qCrit = studentizedRangeCriticalQ(k, dfError, alpha);
-  // Tukey HSD minimum difference: HSD = q * sqrt(MS_error / n)
-  const hsdValue = qCrit * Math.sqrt(msError / harmonicN);
+  // Critical Studentized Range Q for Tukey HSD
+  const qCritTukey = studentizedRangeCriticalQ(k, dfError, alpha);
+  const tCritLsd = criticalT(alpha, dfError);
+
+  // Track pairwise significance by group id for exact CLD construction
+  const sigPairs = new Set<string>();
+  const pairKey = (id1: string, id2: string) => (id1 < id2 ? `${id1}__${id2}` : `${id2}__${id1}`);
 
   // Pairwise comparisons
   for (let i = 0; i < k; i++) {
@@ -255,28 +263,47 @@ function calculatePostHoc(
       const gB = groups[j];
 
       const diff = Math.abs(gA.mean - gB.mean);
-      // Standard error of difference between two means
-      const seDiff = Math.sqrt((msError / 2) * (1 / gA.n + 1 / gB.n));
-      const qStat = seDiff > 0 ? (diff / seDiff) * Math.SQRT1_2 : 0; // q = diff / sqrt(MSE/n)
+      // SE of difference between two means: sqrt(MSE * (1/nA + 1/nB))
+      const seDiff = Math.sqrt(msError * (1 / gA.n + 1 / gB.n));
+      // Tukey-Kramer SE divisor sqrt(MSE/2 * (1/nA + 1/nB)) = seDiff / sqrt(2)
+      const seTukey = seDiff * Math.SQRT1_2;
+      const qStat = seTukey > 0 ? diff / seTukey : 0;
+      const tStat = seDiff > 0 ? diff / seDiff : 0;
 
       let isSig = false;
-      let pVal = 0.05;
+      let pVal = 1.0;
+      let margin = 0;
+      let qOrTStat = qStat;
 
       if (method === 'tukey_hsd') {
-        isSig = diff >= hsdValue;
-        pVal = isSig ? 0.01 : 0.20; // approximate
+        margin = qCritTukey * seTukey;
+        isSig = diff >= margin;
+        pVal = studentizedRangePValue(qStat, k, dfError);
+        qOrTStat = qStat;
       } else if (method === 'lsd') {
-        const tCrit = 2.0; // approx
-        const lsdVal = tCrit * Math.sqrt(msError * (1 / gA.n + 1 / gB.n));
-        isSig = diff >= lsdVal;
-        pVal = isSig ? 0.03 : 0.30;
+        margin = tCritLsd * seDiff;
+        isSig = diff >= margin;
+        pVal = studentTPValue(tStat, dfError);
+        qOrTStat = tStat;
       } else {
-        // Duncan MRT
-        isSig = diff >= hsdValue * 0.9;
-        pVal = isSig ? 0.02 : 0.25;
+        // Duncan's Multiple Range Test (MRT): range p between means on sorted order
+        const rankA = rankIndexMap.get(gA.group.id) ?? 0;
+        const rankB = rankIndexMap.get(gB.group.id) ?? 0;
+        const pSpan = Math.max(2, Math.abs(rankA - rankB) + 1);
+        const alphaP = 1.0 - Math.pow(1.0 - alpha, pSpan - 1);
+        const qDuncan = studentizedRangeCriticalQ(pSpan, dfError, alphaP);
+        margin = qDuncan * seTukey;
+        isSig = diff >= margin;
+        const pRaw = studentizedRangePValue(qStat, pSpan, dfError);
+        // Adjusted comparison-wise equivalent under Duncan protection level
+        pVal = Math.min(1.0, Math.max(0.0, 1.0 - Math.pow(Math.max(0.0, 1.0 - pRaw), 1.0 / (pSpan - 1))));
+        qOrTStat = qStat;
       }
 
-      const margin = hsdValue;
+      if (isSig) {
+        sigPairs.add(pairKey(gA.group.id, gB.group.id));
+      }
+
       comparisons.push({
         groupA: gA.group.name,
         groupB: gB.group.name,
@@ -284,8 +311,8 @@ function calculatePostHoc(
         meanB: Number(gB.mean.toFixed(3)),
         difference: Number(diff.toFixed(3)),
         seDiff: Number(seDiff.toFixed(3)),
-        qOrTStat: Number(qStat.toFixed(3)),
-        pValue: pVal,
+        qOrTStat: Number(qOrTStat.toFixed(3)),
+        pValue: Number(pVal.toFixed(4)),
         significant: isSig,
         ciLower: Number((diff - margin).toFixed(3)),
         ciUpper: Number((diff + margin).toFixed(3))
@@ -293,50 +320,44 @@ function calculatePostHoc(
     }
   }
 
-  // Generate scientific compact letter display (a, b, ab, c...)
-  // 1. Sort groups by descending mean
-  const sorted = [...groups].sort((a, b) => b.mean - a.mean);
-  const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-  const assignedLetters: Record<string, Set<string>> = {};
-  sorted.forEach((g) => {
-    assignedLetters[g.group.id] = new Set<string>();
-  });
-
-  let currentLetterIdx = 0;
-
+  // Generate consistent Compact Letter Display (a, b, ab, c...) from pairwise significance matrix
+  const nonSigCliques: Array<Set<string>> = [];
   for (let i = 0; i < sorted.length; i++) {
-    const currentLetter = letters[currentLetterIdx] || `L${currentLetterIdx}`;
-    assignedLetters[sorted[i].group.id].add(currentLetter);
-
-    // Find all subsequent groups that do NOT differ significantly from group i
+    const gIdI = sorted[i].group.id;
+    // Start a clique containing gIdI and all subsequent groups not significantly different from ALL members of the clique
+    const clique = new Set<string>([gIdI]);
     for (let j = i + 1; j < sorted.length; j++) {
-      const diff = Math.abs(sorted[i].mean - sorted[j].mean);
-      if (diff < hsdValue) {
-        // No significant difference -> share current letter
-        assignedLetters[sorted[j].group.id].add(currentLetter);
-      } else {
-        // First significant difference reached
-        break;
+      const gIdJ = sorted[j].group.id;
+      const canJoin = Array.from(clique).every((memberId) => !sigPairs.has(pairKey(memberId, gIdJ)));
+      if (canJoin) {
+        clique.add(gIdJ);
       }
     }
-
-    // Advance letter index for the next distinct tier
-    if (i < sorted.length - 1) {
-      const nextDiff = Math.abs(sorted[i].mean - sorted[i + 1].mean);
-      if (nextDiff >= hsdValue) {
-        currentLetterIdx++;
-      }
+    // Check if this clique is already a subset of an existing clique
+    const isSubset = nonSigCliques.some((existing) =>
+      Array.from(clique).every((id) => existing.has(id))
+    );
+    if (!isSubset) {
+      nonSigCliques.push(clique);
     }
   }
 
-  // Format letters cleanly (e.g. "a", "ab", "b")
+  const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  const assignedLetters: Record<string, string[]> = {};
   groups.forEach((g) => {
-    const set = assignedLetters[g.group.id];
-    if (set && set.size > 0) {
-      groupLetters[g.group.id] = Array.from(set).sort().join('');
-    } else {
-      groupLetters[g.group.id] = 'a';
-    }
+    assignedLetters[g.group.id] = [];
+  });
+
+  nonSigCliques.forEach((clique, idx) => {
+    const letter = letters[idx] || `L${idx + 1}`;
+    clique.forEach((id) => {
+      assignedLetters[id].push(letter);
+    });
+  });
+
+  groups.forEach((g) => {
+    const list = assignedLetters[g.group.id];
+    groupLetters[g.group.id] = list && list.length > 0 ? list.join('') : 'a';
   });
 
   return {
@@ -390,14 +411,18 @@ function calculateKruskalWallis(
   // Sort ascending
   allItems.sort((a, b) => a.value - b.value);
 
-  // Assign average ranks for ties
+  // Assign average ranks for ties & accumulate tie correction factor
   let i = 0;
+  let sumTieCubedMinusT = 0;
   while (i < allItems.length) {
     let j = i;
     while (j < allItems.length && allItems[j].value === allItems[i].value) {
       j++;
     }
     const tieCount = j - i;
+    if (tieCount > 1) {
+      sumTieCubedMinusT += tieCount * tieCount * tieCount - tieCount;
+    }
     const avgRank = (i + 1 + j) / 2; // average rank for ties
     for (let m = i; m < j; m++) {
       allItems[m].rank = avgRank;
@@ -415,7 +440,7 @@ function calculateKruskalWallis(
     rankSums[item.groupId] += item.rank || 0;
   });
 
-  // H statistic: H = (12 / (N*(N+1))) * sum(R_i^2 / n_i) - 3*(N+1)
+  // H statistic with tie correction: H = H_uncorrected / (1 - sum(t^3 - t) / (N^3 - N))
   let sumRankSqOverN = 0;
   groups.forEach((g) => {
     const r = rankSums[g.group.id];
@@ -423,7 +448,10 @@ function calculateKruskalWallis(
   });
 
   const term1 = 12 / (grandTotalN * (grandTotalN + 1));
-  const hStat = term1 * sumRankSqOverN - 3 * (grandTotalN + 1);
+  const hUncorrected = term1 * sumRankSqOverN - 3 * (grandTotalN + 1);
+  const tieDenominator = grandTotalN * grandTotalN * grandTotalN - grandTotalN;
+  const tieCorrection = tieDenominator > 0 ? 1.0 - sumTieCubedMinusT / tieDenominator : 1.0;
+  const hStat = tieCorrection > 1e-12 ? hUncorrected / tieCorrection : hUncorrected;
   const df = k - 1;
   const pValue = chiSquarePValue(Math.max(0, hStat), df);
   const isSignificant = pValue < 0.05;

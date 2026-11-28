@@ -234,7 +234,7 @@ export const ExperimentRequirementInspector: React.FC<ExperimentRequirementInspe
                               الزام کالیبراسیون:
                             </strong>
                             <span className="text-stone-800 dark:text-stone-200">
-                              {req.calibrationRequirement || 'کنترل کالیبراسیون معتبر طبق ISO 17025'}
+                              {req.calibrationRequirement || 'بررسی وضعیت برچسب کالیبراسیون معتبر داخلی (GLP)'}
                             </span>
                           </div>
                         </div>

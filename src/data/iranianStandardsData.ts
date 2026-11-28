@@ -112,11 +112,11 @@ export const INITIAL_IRANIAN_STANDARDS: IranianStandard[] = [
         testNameFa: 'تعیین اسیدیته قابل تیتر (درجه دورنیک)',
         testNameEn: 'Titratable Acidity (°D)',
         testType: 'physicochemical',
-        standardClause: 'بند ۶.۲',
+        standardClause: 'نیازمند تطبیق شماره بند در متن رسمی INSO 2406 (اشاره داخلی پیشین: بند ۶.۲)',
         acceptableLimit: '۱۴ تا ۱۶ درجه دورنیک (معادل ۰.۱۴ تا ۰.۱۶ درصد اسید لاکتیک)',
         unit: '°D',
         tolerance: '±۰.۵',
-        testMethodReference: 'تیتراسیون ۱۰ میلی‌لیتر شیر با سود ۰.۱ نرمال و فنل‌فتالئین'
+        testMethodReference: 'تیتراسیون ۱۰ میلی‌لیتر شیر با سود دورنیک N/9 (≈ 0.1111 N) جهت نسبت ۱:۱۰ یا با سود 0.1 N (با ضرب در ۰.۰۹۰۰۸ × ۱۰۰ ≈ ۹.۰۰۸ °D/mL) و شناساگر فنل‌فتالئین'
       },
       {
         id: 'test-density-lactodensimeter',
@@ -185,13 +185,13 @@ export const INITIAL_IRANIAN_STANDARDS: IranianStandard[] = [
       {
         id: 'calc-dornic-acidity',
         titleFa: 'فرمول تبدیل حجم سود مصرفی به درجه دورنیک و اسیدیته لاکتیک',
-        formulaLatexOrText: '°D = V_{NaOH} \\times 10 \\quad ; \\quad \\% LacticAcid = °D \\times 0.01',
+        formulaLatexOrText: '°D = V_{\\text{NaOH}} \\times N_{\\text{NaOH}} \\times 90.08 \\times \\frac{100}{V_{milk}} \\quad (\\text{with } N/9 \\text{ Dornic NaOH on } 10\\,\\text{mL}: °D \\approx V \\times 10)',
         variables: [
-          { symbol: 'V_{NaOH}', nameFa: 'حجم سود ۰.۱ نرمال مصرفی در تیتراسیون', unit: 'mL' },
+          { symbol: 'V_{NaOH}', nameFa: 'حجم سود مصرفی در تیتراسیون (با سود دورنیک N/9≈0.1111N ضریب ۱۰ و با سود 0.1N ضریب ≈ ۹.۰۰۸ برای ۱۰mL)', unit: 'mL' },
           { symbol: '°D', nameFa: 'اسیدیته بر حسب درجه دورنیک', unit: '°D' }
         ],
         calculationModuleId: 'calc-titratable-acidity',
-        exampleCalculationFa: 'اگر برای تیتر ۱۰ میلی‌لیتر شیر، ۱.۵ میلی‌لیتر سود مصرف شود: اسیدیته برابر ۱۵ درجه دورنیک یا ۰.۱۵ درصد اسید لاکتیک است.'
+        exampleCalculationFa: 'با ۱۰ میلی‌لیتر شیر: اگر از سود دورنیک N/9 (۰.۱۱۱۱ نرمال) استفاده شود، مصرف ۱.۵ mL معادل ۱۵ °D (۰.۱۵٪ اسید لاکتیک) است؛ اما اگر از سود دقیق ۰.۱ نرمال استفاده شود، ۱.۵ mL معادل ۱۳.۵۱ °D (و مصرف ۱.۶۶ mL معادل ۱۵.۰ °D) خواهد بود.'
       },
       {
         id: 'calc-snf-richmond',
@@ -821,7 +821,7 @@ export const INITIAL_IRANIAN_STANDARDS: IranianStandard[] = [
         acceptableLimit: 'حداکثر ۱۴.۲ درصد وزنی',
         unit: '% w/w',
         tolerance: '±۰.۱',
-        testMethodReference: 'خشک کردن در آون ۱۳۰ تا ۱۳۳ درجه سلسیوس به مدت ۹۰ دقیقه بر اساس ISO 712'
+        testMethodReference: 'خشک کردن در آون ۱۳۰ تا ۱۳۳ درجه سلسیوس به مدت ۹۰ دقیقه بر اساس ISO 712-1:2024 (جایگزین ISO 712:2009)'
       },
       {
         id: 'test-flour-total-ash',
@@ -1220,7 +1220,7 @@ export const INITIAL_IRANIAN_STANDARD_TEST_RESULTS: IranianStandardTestResult[] 
       revisionText: 'تجدیدنظر چهارم - ۱۳۹۴',
       statusAtExecution: 'valid',
       appliedLimit: 'حداقل ۳.۰ درصد وزنی',
-      formulaUsed: 'روش ژربر مستقیم',
+      formulaUsed: 'روش ژربر مستقیم (ISO 19662:2018؛ مخصوص شیر غیرهموژنیزه)',
       isLocked: true,
       snapshotTimestamp: '2021-12-06T08:30:00.000Z'
     },

@@ -79,6 +79,11 @@ export interface ChatMessage {
       id: string;
       title: string;
       standardNumber?: string;
+      editionOrVersion?: string;
+      standardStatus?: string;
+      replacedByStandard?: string;
+      evidenceLimitations?: string;
+      sectionHeading?: string;
       sourceType: string;
       year?: string;
       authorOrOrganization?: string;

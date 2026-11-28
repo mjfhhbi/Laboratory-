@@ -84,8 +84,8 @@ export function calculateCorrelationAndRegression(
     tStat = pearsonR * Math.sqrt(df / (1.0 - rSquared));
     pValue = studentTPValue(tStat, df);
   } else if (Math.abs(pearsonR) >= 1.0) {
-    tStat = 999.0;
-    pValue = 0.00001;
+    tStat = pearsonR >= 0 ? Infinity : -Infinity;
+    pValue = 0.0;
   }
 
   // 95% Confidence Interval for Pearson r (Fisher's z transformation)
@@ -166,7 +166,7 @@ export function calculateCorrelationAndRegression(
     adjustedRSquared: Number(adjustedRSquared.toFixed(4)),
     pValue: Number(pValue.toFixed(4)),
     isSignificant: pValue < 0.05,
-    tStatistic: Number(tStat.toFixed(4)),
+    tStatistic: Number.isFinite(tStat) ? Number(tStat.toFixed(4)) : tStat,
     df,
     ci95Lower: Number(ci95Lower.toFixed(4)),
     ci95Upper: Number(ci95Upper.toFixed(4)),

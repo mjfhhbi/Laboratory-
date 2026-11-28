@@ -24,6 +24,10 @@ export interface ScientificAnalysisResult {
     id: string;
     title: string;
     standardNumber?: string;
+    editionOrVersion?: string;
+    standardStatus?: string;
+    replacedByStandard?: string;
+    evidenceLimitations?: string;
     sourceType: string;
     year?: string;
     authorOrOrganization?: string;
@@ -96,29 +100,49 @@ export function analyzeScientificResponse(
     }
   }
 
-  // 2. Determine confidence level
+  // 2. Determine confidence level (NEVER grant 'verified' from Withdrawn/Superseded/Unverified/Under Review sources)
   let confidenceLevel: ScientificConfidenceLevel = 'unverified';
   let confidenceLabelFa = 'فاقد استناد معتبر (نیاز به ارزیابی)';
-  let confidenceDescriptionFa = 'این اطلاعات فاقد شماره استاندارد یا استناد قطعی به مراجع معتبر است و نباید به عنوان فکت آزمایشگاهی مطلق در نظر گرفته شود.';
+  let confidenceDescriptionFa = 'این اطلاعات فاقد شماره استاندارد جاری یا استناد قطعی به مراجع معتبر است و نباید به عنوان فکت آزمایشگاهی مطلق در نظر گرفته شود.';
 
-  const hasInso = matchedSources.some((s) => s.sourceType === 'inso_standard');
-  const hasIso = matchedSources.some((s) => s.sourceType === 'iso_standard');
-  const hasAoac = matchedSources.some((s) => s.sourceType === 'aoac_method');
-  const hasCodex = matchedSources.some((s) => s.sourceType === 'codex_standard');
-  const hasOfficial = hasInso || hasIso || hasAoac || hasCodex;
+  const isActiveCurrent = (s: UnifiedScientificSource) =>
+    s.standardStatus !== 'Withdrawn' &&
+    s.standardStatus !== 'Superseded' &&
+    s.standardStatus !== 'Unverified' &&
+    s.standardStatus !== 'Under Review';
 
-  const hasPaperOrBook = matchedSources.some(
-    (s) => s.sourceType === 'scientific_paper' || s.sourceType === 'reference_book' || s.sourceType === 'lab_manual' || s.sourceType === 'sds'
+  const officialTypes = ['inso_standard', 'iso_standard', 'aoac_method', 'codex_standard'];
+  const hasCurrentVerifiedOfficial = matchedSources.some(
+    (s) => officialTypes.includes(s.sourceType) && isActiveCurrent(s) && s.confidenceLevel === 'verified'
   );
 
-  if (hasOfficial) {
+  const hasOutdatedOfficialOnly = !hasCurrentVerifiedOfficial && matchedSources.some(
+    (s) => officialTypes.includes(s.sourceType) && (s.standardStatus === 'Withdrawn' || s.standardStatus === 'Superseded' || s.standardStatus === 'Under Review')
+  );
+
+  const hasPaperOrBook = matchedSources.some(
+    (s) =>
+      isActiveCurrent(s) &&
+      (s.sourceType === 'scientific_paper' ||
+        s.sourceType === 'reference_book' ||
+        s.sourceType === 'lab_manual' ||
+        s.sourceType === 'official_regulatory' ||
+        s.sourceType === 'sds' ||
+        (officialTypes.includes(s.sourceType) && s.confidenceLevel === 'source_backed'))
+  );
+
+  if (hasCurrentVerifiedOfficial) {
     confidenceLevel = 'verified';
     confidenceLabelFa = 'تأییدشده رسمی (Verified Standard)';
-    confidenceDescriptionFa = 'مستند به استانداردهای ملی و بین‌المللی مصوب (INSO / ISO / AOAC / Codex) با حدود و متدولوژی الزامی.';
+    confidenceDescriptionFa = 'مستند به استانداردهای جاری ملی و بین‌المللی (INSO / ISO / AOAC / Codex) با حدود و ماتریس معتبر.';
   } else if (hasPaperOrBook) {
     confidenceLevel = 'source_backed';
     confidenceLabelFa = 'دارای منبع علمی معتبر (Source-backed)';
-    confidenceDescriptionFa = 'مستند به کتب مرجع دانشگاهی، مقالات داوری‌شده پژوهشی و راهنماهای معتبر بین‌المللی.';
+    confidenceDescriptionFa = 'مستند به کتب مرجع دانشگاهی، مقالات داوری‌شده پژوهشی و راهنماهای معتبر بین‌المللی (جایگزین استاندارد الزامی محصول نیست).';
+  } else if (hasOutdatedOfficialOnly) {
+    confidenceLevel = 'partially_supported';
+    confidenceLabelFa = 'ارجاع به استاندارد ابطال/جایگزین‌شده (نیازمند به‌روزرسانی)';
+    confidenceDescriptionFa = 'استاندارد استنادی در وضعیت Withdrawn، Superseded یا Under Review است؛ تأیید قطعی مستلزم تطبیق با ویرایش جایگزین و جاری است.';
   } else if (
     combined.includes('استاندارد') ||
     combined.includes('کدکس') ||
@@ -130,11 +154,11 @@ export function analyzeScientificResponse(
   ) {
     confidenceLevel = 'partially_supported';
     confidenceLabelFa = 'پشتیبانی علمی جزئی (Partially Supported)';
-    confidenceDescriptionFa = 'مفاهیم مطابق اصول علمی صنایع غذایی است اما شماره دقیق یا نسخه استاندارد به صراحت ذکر نشده است.';
+    confidenceDescriptionFa = 'مفاهیم مطابق اصول علمی صنایع غذایی است اما شماره دقیق یا ویرایش جاری استاندارد به صراحت تأیید نشده است.';
   } else {
     confidenceLevel = 'unverified';
     confidenceLabelFa = 'فاقد منبع رسمی (Unverified)';
-    confidenceDescriptionFa = 'داده‌ها بر مبنای تخمین‌های تئوریک ارائه شده و نیازمند انطباق با استاندارد رسمی محصول است.';
+    confidenceDescriptionFa = 'شواهد معتبر در پایگاه یافت نشد و نباید به‌عنوان حقیقت علمی قطعی یا مبنای صدور گواهی تلقی گردد.';
   }
 
   // 3. Detect known scientific discrepancies in the discussed topic
@@ -171,6 +195,20 @@ export function analyzeScientificResponse(
       ) {
         triggered = true;
       }
+    } else if (disc.id === 'disc-gerber-homogenized-milk') {
+      if (
+        (combined.includes('ژربر') || combined.includes('gerber') || combined.includes('بوتیرومتر') || combined.includes('19662') || combined.includes('1211') || combined.includes('23318')) &&
+        (combined.includes('هموژنیزه') || combined.includes('homogenized') || combined.includes('uht') || combined.includes('فرادما') || combined.includes('شیر') || combined.includes('milk'))
+      ) {
+        triggered = true;
+      }
+    } else if (disc.id === 'disc-cereal-moisture-iso-712-split') {
+      if (
+        (combined.includes('712') || combined.includes('رطوبت') || combined.includes('moisture') || combined.includes('ذرت') || combined.includes('حبوبات') || combined.includes('maize') || combined.includes('pulses')) &&
+        (combined.includes('غلات') || combined.includes('آرد') || combined.includes('گندم') || combined.includes('cereal') || combined.includes('flour') || combined.includes('712'))
+      ) {
+        triggered = true;
+      }
     }
 
     if (triggered) {
@@ -193,6 +231,10 @@ export function analyzeScientificResponse(
       id: s.id,
       title: s.title,
       standardNumber: s.standardNumber,
+      editionOrVersion: s.editionOrVersion || s.year,
+      standardStatus: s.standardStatus || 'Unverified',
+      replacedByStandard: s.replacedByStandard,
+      evidenceLimitations: s.discrepanciesNotes || s.notes || s.scopeFa,
       sourceType: s.sourceType,
       year: s.year,
       authorOrOrganization: s.authorOrOrganization,
@@ -200,7 +242,7 @@ export function analyzeScientificResponse(
       confidenceLevel: s.confidenceLevel
     })),
     discrepancyAlerts,
-    hasVerifiedSource: hasOfficial,
-    requiresClarification: confidenceLevel === 'unverified'
+    hasVerifiedSource: hasCurrentVerifiedOfficial,
+    requiresClarification: confidenceLevel === 'unverified' || hasOutdatedOfficialOnly
   };
 }

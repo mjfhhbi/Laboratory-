@@ -8,6 +8,7 @@ import {
   ShieldCheck, 
   CheckCircle2, 
   Award, 
+  AlertTriangle,
   Layers,
   Sparkles,
   QrCode
@@ -35,10 +36,13 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
 
   const certificateNumber = batch.qaReleaseSignoff?.certificateNumber || `COA-${batch.batchNumber}-${Date.now().toString().slice(-4)}`;
 
+  const isDemoExport = !!(batch.isDemoData || sample?.isDemoData || results.some((r) => r.isDemoData));
+
   const exportData = {
     certificateNumber,
     issueDate: new Date().toISOString(),
-    standardAuthority: 'سازمان ملی استاندارد ایران (INSO) / ISO 17025 Certified Laboratory',
+    reportType: isDemoExport ? 'DEMO_EDUCATIONAL_DRAFT_COA' : 'DRAFT_LABORATORY_QC_REPORT',
+    standardAuthority: 'پیش‌نویس گزارش کنترل کیفیت آزمایشگاهی (نیازمند امضای مسئول فنی و انطباق با متن رسمی INSO/ISO)',
     batchDetails: {
       batchNumber: batch.batchNumber,
       productName: batch.productNameFa,
@@ -81,9 +85,9 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
     })),
     qaSignoff: {
       qaManager: batch.qaReleaseSignoff?.qaManagerName || 'دکتر مریم مهدوی (مدیر تضمین کیفیت)',
-      decision: batch.status === 'released' ? 'تایید و ترخیص بهمن (Approved & Released)' : 'در قرنطینه آزمایشگاهی (Quarantine)',
+      decision: batch.status === 'released' ? 'تایید و ترخیص بچ (Approved & Released)' : 'در قرنطینه آزمایشگاهی (Quarantine)',
       decisionDate: batch.qaReleaseSignoff?.decisionDate || new Date().toISOString().slice(0, 10),
-      comments: batch.qaReleaseSignoff?.commentsFa || 'تمامی آزمون‌های فیزیکوشیمیایی و کنترل کیفیت طبق استاندارد معتبر انجام گردید.'
+      comments: batch.qaReleaseSignoff?.commentsFa || 'پیش‌نویس نتایج آزمون‌های فیزیکوشیمیایی و کنترل کیفیت جهت بررسی مسئول فنی.'
     }
   };
 
@@ -145,7 +149,7 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
           <div className="flex items-center gap-2.5">
             <Award className="w-5 h-5 text-emerald-400" />
             <h3 className="font-bold text-sm sm:text-base">
-              گواهی رسمی آنالیز بهمن و سرتیفیکیت کیفیت (Certificate of Analysis - CoA)
+              پیش‌نویس گواهی آنالیز بچ و کنترل کیفیت (Draft CoA Report)
             </h3>
           </div>
 
@@ -194,25 +198,37 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
         {/* Printable / Displayable Certificate Body */}
         <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6 bg-slate-50 text-slate-900 text-xs">
           <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+            {isDemoExport && (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <strong>DEMO DATA — داده نمونه آموزشی: </strong>
+                  حداقل بخشی از اطلاعات این بچ یا نتایج آزمون آن از مجموعه داده‌های آموزشی پیش‌فرض استخراج شده و فاقد اعتبار اجرایی یا گواهی قانونی است.
+                </div>
+              </div>
+            )}
+
             {/* Header of CoA */}
             <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4">
               <div className="space-y-1">
                 <div className="text-base sm:text-lg font-black text-slate-900">
-                  آزمایشگاه تخصصی کنترل کیفیت و صنایع غذایی
+                  آزمایشگاه کنترل کیفیت صنایع غذایی
                 </div>
-                <div className="text-xs text-slate-600 font-bold">
-                  دارای تاییدیه صلاحیت استاندارد ملی ISO/IEC 17025
+                <div className="text-xs text-amber-800 font-bold">
+                  پیش‌نویس گزارش داخلی کنترل کیفیت (فاقد اعتبارنامه رسمی ISO/IEC 17025 — نیازمند تأیید مسئول فنی)
                 </div>
                 <div className="text-[11px] text-slate-500 font-mono">
-                  Food Quality Control & Analytical Laboratory
+                  Internal Food QC Draft Report (Not ISO/IEC 17025 Accredited)
                 </div>
               </div>
 
               <div className="text-left font-mono text-xs space-y-1">
                 <div className="font-bold text-indigo-700 text-sm">COA No: {certificateNumber}</div>
                 <div className="text-slate-500">Date: {new Date().toISOString().slice(0, 10)}</div>
-                <div className="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full text-center">
-                  CERTIFIED & VALIDATED
+                <div className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full text-center ${
+                  isDemoExport ? 'bg-amber-100 text-amber-900' : 'bg-indigo-100 text-indigo-800'
+                }`}>
+                  {isDemoExport ? 'DEMO DATA' : 'DRAFT FOR QA REVIEW'}
                 </div>
               </div>
             </div>
@@ -224,7 +240,7 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
                 <span className="font-bold text-slate-900">{batch.productNameFa}</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-500 block">شماره بهمن (Batch No):</span>
+                <span className="text-[10px] text-slate-500 block">شماره بچ (Batch No):</span>
                 <span className="font-mono font-bold text-indigo-900">{batch.batchNumber}</span>
               </div>
               <div>
@@ -232,7 +248,7 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
                 <span className="font-mono text-slate-800">{batch.productionDate} / {batch.expirationDate}</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-500 block">اندازه بهمن / خط تولید:</span>
+                <span className="text-[10px] text-slate-500 block">اندازه بچ / خط تولید:</span>
                 <span className="font-mono text-slate-800">{batch.batchSize} {batch.batchUnit} ({batch.productionLine})</span>
               </div>
             </div>
@@ -318,7 +334,7 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
                     ) : (
                       <tr>
                         <td colSpan={7} className="py-6 text-center text-slate-400">
-                          نتیجه آزمونی برای این بهمن ثبت نشده است.
+                          نتیجه آزمونی برای این بچ ثبت نشده است.
                         </td>
                       </tr>
                     )}
@@ -341,10 +357,10 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
               <div className="space-y-2">
                 <span className="font-bold text-slate-800 block">تصویب و ترخیص مدیر تضمین کیفیت (QA Release):</span>
                 <div className="p-3 bg-emerald-50/70 rounded-xl border border-emerald-200 space-y-1">
-                  <div className="font-bold text-emerald-950">{batch.qaReleaseSignoff?.qaManagerName || 'دکتر مریم مهدوی'}</div>
-                  <div className="text-[11px] text-emerald-900">مدیر تضمین کیفیت و سرممیز ISO 17025</div>
+                  <div className="font-bold text-emerald-950">{batch.qaReleaseSignoff?.qaManagerName || 'مسئول تضمین کیفیت (نمونه آموزشی)'}</div>
+                  <div className="text-[11px] text-emerald-900">مدیر تضمین کیفیت (پیش‌نویس غیررسمی)</div>
                   <div className="text-[10px] text-emerald-800 leading-relaxed pt-1">
-                    {batch.qaReleaseSignoff?.commentsFa || 'کلیه نتایج آزمون در انطباق با استاندارد ملی مربوطه ارزیابی و ترخیص گردید.'}
+                    {batch.qaReleaseSignoff?.commentsFa || 'پیش‌نویس نتایج جهت بررسی مسئول فنی و تطبیق با استاندارد رسمی محصول (بدون اعتبارنامه‌دهی ISO/IEC 17025).'}
                   </div>
                 </div>
               </div>

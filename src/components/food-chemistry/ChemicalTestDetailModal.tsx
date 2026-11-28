@@ -551,7 +551,7 @@ export const ChemicalTestDetailModal: React.FC<ChemicalTestDetailModalProps> = (
               <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
                 <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  الزامات کنترل کیفیت و صحه‌گذاری ISO 17025:
+                  الزامات کنترل کیفیت و صحه‌گذاری داخلی آزمون (GLP / Internal QC):
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">

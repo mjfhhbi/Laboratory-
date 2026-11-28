@@ -71,8 +71,8 @@ export const SamplePrepPipelineView: React.FC<SamplePrepPipelineViewProps> = ({
         source: {
           organization: 'INSO',
           standardNumber: defaultStandardNumber,
-          clauseOrSection: 'بند آماده‌سازی آزمایه (Sample Preparation Clause)',
-          verificationStatus: 'VERIFIED'
+          clauseOrSection: 'روش عمومی جایگزین (فاقد پیوند بند رسمی اختصاصی — نیازمند تطبیق با متن استاندارد)',
+          verificationStatus: 'UNVERIFIED'
         },
         sample: {
           sampleType: 'ماتریس غذایی یکنواخت‌شده',

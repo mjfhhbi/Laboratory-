@@ -190,19 +190,26 @@ export const LabReplicatesOverview: React.FC<LabReplicatesOverviewProps> = ({
             </div>
 
             <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 ${
-              conformance.isCompliant
+              conformance.verdict === 'compliant'
                 ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                : 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+                : conformance.verdict === 'non_compliant'
+                ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+                : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
             }`}>
-              {conformance.isCompliant ? (
+              {conformance.verdict === 'compliant' ? (
                 <>
                   <CheckCircle className="w-3.5 h-3.5" />
                   منطبق با استاندارد
                 </>
-              ) : (
+              ) : conformance.verdict === 'non_compliant' ? (
                 <>
                   <XCircle className="w-3.5 h-3.5" />
                   عدم انطباق با استاندارد
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  قابل ارزیابی قطعی نیست
                 </>
               )}
             </span>

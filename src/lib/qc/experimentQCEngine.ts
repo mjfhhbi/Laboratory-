@@ -265,8 +265,8 @@ export function evaluateSessionQC(
     overallStatus = 'pass';
     summaryFa = `کلیه شاخص‌های دارای حد پذیرش استاندارد (${passCount} مورد) با موفقیت تأیید شدند (قبول).`;
   } else if (passCount > 0 && unknownCount > 0) {
-    overallStatus = 'pass';
-    summaryFa = `${passCount} شاخص کنترل کیفیت تأیید شد و ${unknownCount} شاخص به علت عدم تصریح در استاندارد قابل ارزیابی نیستند.`;
+    overallStatus = 'unknown';
+    summaryFa = `${passCount} شاخص کنترل کیفیت تأیید شد، اما ${unknownCount} شاخص الزامی هنوز ارزیابی نشده یا فاقد نتیجه معتبر است (ارزیابی ناقص).`;
   } else {
     overallStatus = 'unknown';
     summaryFa = 'هیچ‌یک از شاخص‌های کنترل کیفیت قابل ارزیابی بر اساس حدود مصوب نیستند.';
@@ -303,32 +303,53 @@ export function extractQCItemsFromExperiment(experiment: any): ExperimentQCItem[
     ? experiment.qualityControl
     : null;
 
-  // 1. Blank
+  // 1. Blank (never fabricate numeric limit such as 0.05 if not explicitly stated)
+  const blankText = typeof qcObj?.blanks === 'string' ? qcObj.blanks : '';
+  const blankNumMatch = blankText.match(/(?:کمتر از|[<≤])\s*(\d+(?:\.\d+)?)\s*([a-zA-Z%/]+)?/);
+  const blankNumericLimit = blankNumMatch ? parseFloat(blankNumMatch[1]) : undefined;
+  const requiresExactZeroBlank =
+    blankNumericLimit === undefined &&
+    (blankText.includes('عدم رشد') || blankText.includes('منفی') || blankText.includes('صفر'));
+
   items.push({
     id: 'qc_blank_default',
     type: 'blank',
     titleFa: 'آزمون شاهد (Blank Test)',
     titleEn: 'Reagent / Method Blank',
-    descriptionFa: qcObj?.blanks || 'اجرای همزمان آزمون با کلیه حلال‌ها و معرف‌ها فاقد نمونه غذایی جهت حذف خطای زمینه',
+    descriptionFa: blankText || 'اجرای همزمان آزمون با کلیه حلال‌ها و معرف‌ها فاقد نمونه غذایی جهت حذف خطای زمینه',
     sourceReference: `${stdNum} - بند الزامات آزمون شاهد`,
-    acceptanceCriteria: qcObj?.blanks && (qcObj.blanks.includes('کمتر از') || qcObj.blanks.includes('فاقد'))
-      ? {
-          specified: true,
-          descriptionFa: qcObj.blanks,
-          sourceClause: `${stdNum} بند آزمون شاهد`,
-          comparisonType: 'max',
-          targetValue: 0.05,
-          unit: 'mL'
-        }
-      : {
-          specified: false,
-          descriptionFa: 'حد پذیرش کمی در متن استاندارد تصریح نشده است: «قابل ارزیابی نیست»'
-        },
+    acceptanceCriteria:
+      blankNumericLimit !== undefined && !Number.isNaN(blankNumericLimit)
+        ? {
+            specified: true,
+            descriptionFa: blankText,
+            sourceClause: `${stdNum} بند آزمون شاهد`,
+            comparisonType: 'max',
+            targetValue: blankNumericLimit,
+            unit: blankNumMatch?.[2] || ''
+          }
+        : requiresExactZeroBlank
+          ? {
+              specified: true,
+              descriptionFa: blankText,
+              sourceClause: `${stdNum} بند آزمون شاهد`,
+              comparisonType: 'exact_zero',
+              unit: ''
+            }
+          : {
+              specified: false,
+              descriptionFa: 'حد پذیرش کمی در متن استاندارد تصریح نشده است: «قابل ارزیابی نیست»'
+            },
     isRequired: true
   });
 
-  // 2. Duplicate
-  const repLimit = experiment.reporting?.repeatabilityLimit_r;
+  // 2. Duplicate (extract first explicit numeric limit only; never fabricate fallback 0.04)
+  const repLimit = typeof experiment.reporting?.repeatabilityLimit_r === 'string'
+    ? experiment.reporting.repeatabilityLimit_r
+    : '';
+  const repNumMatch = repLimit.match(/(\d+(?:\.\d+)?)/);
+  const parsedRepLimit = repNumMatch ? parseFloat(repNumMatch[1]) : undefined;
+
   items.push({
     id: 'qc_duplicate_default',
     type: 'duplicate',
@@ -336,19 +357,20 @@ export function extractQCItemsFromExperiment(experiment: any): ExperimentQCItem[
     titleEn: 'Duplicate Sample Analysis',
     descriptionFa: qcObj?.duplicates || 'انجام حداقل دو تکرار همزمان روی آزمایه یکنواخت‌شده جهت کنترل تکرارپذیری',
     sourceReference: `${stdNum} - بند تکرارپذیری روش (Repeatability r)`,
-    acceptanceCriteria: repLimit
-      ? {
-          specified: true,
-          descriptionFa: `اختلاف دو نتیجه تکرار نباید از ${repLimit} بیشتر باشد.`,
-          sourceClause: `${stdNum} بند تکرارپذیری`,
-          comparisonType: 'max',
-          targetValue: parseFloat(repLimit.replace(/[^0-9.]/g, '')) || 0.04,
-          unit: experiment.reporting?.unitOfMeasurement || ''
-        }
-      : {
-          specified: false,
-          descriptionFa: 'حد مجاز تکرارپذیری (r) به طور رسمی در استاندارد مشخص نشده است: «قابل ارزیابی نیست»'
-        },
+    acceptanceCriteria:
+      parsedRepLimit !== undefined && !Number.isNaN(parsedRepLimit)
+        ? {
+            specified: true,
+            descriptionFa: `اختلاف دو نتیجه تکرار نباید از ${repLimit} بیشتر باشد.`,
+            sourceClause: `${stdNum} بند تکرارپذیری`,
+            comparisonType: 'max',
+            targetValue: parsedRepLimit,
+            unit: experiment.reporting?.unitOfMeasurement || ''
+          }
+        : {
+            specified: false,
+            descriptionFa: 'حد مجاز تکرارپذیری (r) به طور عددی در استاندارد مشخص نشده است: «قابل ارزیابی نیست»'
+          },
     isRequired: true
   });
 

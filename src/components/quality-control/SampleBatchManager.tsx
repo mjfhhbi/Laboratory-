@@ -213,7 +213,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
             }`}
           >
             <Boxes className="w-3.5 h-3.5" />
-            <span>بهمن‌های تولیدی (Batches)</span>
+            <span>بچ‌های تولیدی (Batches)</span>
             <span className="bg-slate-200 px-1.5 py-0.2 rounded-full text-[10px] font-mono">
               {batches.length}
             </span>
@@ -237,7 +237,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
             className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            <span>تعریف بهمن جدید</span>
+            <span>تعریف بچ جدید</span>
           </button>
         </div>
       </div>
@@ -248,7 +248,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
           <Search className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
           <input
             type="text"
-            placeholder="جستجوی کد نمونه، شماره بهمن یا نام محصول..."
+            placeholder="جستجوی کد نمونه، شماره بچ یا نام محصول..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-3 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -304,7 +304,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200 font-bold">
                   <th className="py-3 px-4">کد نمونه (Sample ID)</th>
                   <th className="py-3 px-4">نام فرآورده و ماتریس</th>
-                  <th className="py-3 px-4">شماره بهمن (Batch)</th>
+                  <th className="py-3 px-4">شماره بچ (Batch)</th>
                   <th className="py-3 px-4">محل و شرایط نمونه‌برداری</th>
                   <th className="py-3 px-4">تاریخ و زمان</th>
                   <th className="py-3 px-4">وضعیت</th>
@@ -375,7 +375,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
             <table className="w-full text-xs text-right border-collapse">
               <thead>
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200 font-bold">
-                  <th className="py-3 px-4">شماره بهمن (Batch Number)</th>
+                  <th className="py-3 px-4">شماره بچ (Batch Number)</th>
                   <th className="py-3 px-4">نام محصول</th>
                   <th className="py-3 px-4">حجم / تناژ بهره</th>
                   <th className="py-3 px-4">خط تولید و شیفت</th>
@@ -425,7 +425,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
                 ) : (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-slate-400">
-                      هیچ بهمن تولیدی یافت نشد.
+                      هیچ بچ تولیدی یافت نشد.
                     </td>
                   </tr>
                 )}
@@ -461,7 +461,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">بهمن تولیدی مربوطه</label>
+                  <label className="block font-bold text-slate-700 mb-1">بچ تولیدی مربوطه</label>
                   <select
                     value={newSample.batchNumber}
                     onChange={(e) => {
@@ -584,7 +584,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
                 <Boxes className="w-5 h-5 text-indigo-600" />
-                تعریف بهمن تولیدی جدید (Production Batch)
+                تعریف بچ تولیدی جدید (Production Batch)
               </h3>
               <button onClick={() => setIsBatchModalOpen(false)} className="text-slate-400 hover:text-slate-600">✕</button>
             </div>
@@ -592,7 +592,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
             <form onSubmit={handleCreateBatchSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">شماره بهمن (Batch No)</label>
+                  <label className="block font-bold text-slate-700 mb-1">شماره بچ (Batch No)</label>
                   <input
                     type="text"
                     required
@@ -617,7 +617,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">اندازه بهمن</label>
+                  <label className="block font-bold text-slate-700 mb-1">اندازه بچ</label>
                   <input
                     type="number"
                     value={newBatch.batchSize}
@@ -676,7 +676,7 @@ export const SampleBatchManager: React.FC<SampleBatchManagerProps> = ({
                   type="submit"
                   className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold shadow-xs"
                 >
-                  ذخیره بهمن تولیدی
+                  ذخیره بچ تولیدی
                 </button>
               </div>
             </form>

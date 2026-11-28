@@ -106,7 +106,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
         violations.push({
           rule: '1_3s',
           nameFa: 'قاعده ۱-۳s (خروج نقطه از ۳ انحراف معیار)',
-          descFa: `مقدار بهمن ${pt.batchNumber} (${pt.value}) بالاتر از خط حد کنترل فوقانی UCL (${pt.ucl}) است. نشان‌دهنده خطای تصادفی شدید یا سیستماتیک.`,
+          descFa: `مقدار بچ ${pt.batchNumber} (${pt.value}) بالاتر از خط حد کنترل فوقانی UCL (${pt.ucl}) است. نشان‌دهنده خطای تصادفی شدید یا سیستماتیک.`,
           severity: 'critical',
           batch: pt.batchNumber
         });
@@ -114,7 +114,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
         violations.push({
           rule: '1_3s',
           nameFa: 'قاعده ۱-۳s (خروج نقطه از -۳SD)',
-          descFa: `مقدار بهمن ${pt.batchNumber} (${pt.value}) پایین‌تر از خط حد کنترل تحتانی LCL (${pt.lcl}) است.`,
+          descFa: `مقدار بچ ${pt.batchNumber} (${pt.value}) پایین‌تر از خط حد کنترل تحتانی LCL (${pt.lcl}) است.`,
           severity: 'critical',
           batch: pt.batchNumber
         });
@@ -127,7 +127,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
           violations.push({
             rule: '2_2s',
             nameFa: 'قاعده ۲-۲s (دو نقطه متوالی فراتر از +۲SD)',
-            descFa: `بهمن‌های متوالی ${prev.batchNumber} و ${pt.batchNumber} هر دو در ناحیه بالای هشدار قرار دارند. نشان‌دهنده خطای سیستماتیک در کالیبراسیون یا ماده اولیه.`,
+            descFa: `بچ‌های متوالی ${prev.batchNumber} و ${pt.batchNumber} هر دو در ناحیه بالای هشدار قرار دارند. نشان‌دهنده خطای سیستماتیک در کالیبراسیون یا ماده اولیه.`,
             severity: 'critical',
             batch: pt.batchNumber
           });
@@ -139,7 +139,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
         violations.push({
           rule: 'OOS',
           nameFa: 'خروج از مشخصات استاندارد (Out-of-Specification)',
-          descFa: `بهمن ${pt.batchNumber} با مقدار ${pt.value} فراتر از سقف قانونی استاندارد (${activeLimit.maxLimit} ${activeLimit.unit}) است. بهمن باید متوقف و قرنطینه گردد.`,
+          descFa: `بچ ${pt.batchNumber} با مقدار ${pt.value} فراتر از سقف قانونی استاندارد (${activeLimit.maxLimit} ${activeLimit.unit}) است. بچ باید متوقف و قرنطینه گردد.`,
           severity: 'critical',
           batch: pt.batchNumber
         });
@@ -159,7 +159,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
         violations.push({
           rule: 'Trend_Drift',
           nameFa: 'روند صعودی مداوم ۶ نقطه (Drift Trend)',
-          descFa: `۶ بهمن متوالی منتهی به ${dataPoints[i].batchNumber} دارای شیب صعودی مداوم هستند. نشان‌دهنده دریفت تدریجی دستگاه یا تجمع رسوب/فرسایش فرآیند.`,
+          descFa: `۶ بچ متوالی منتهی به ${dataPoints[i].batchNumber} دارای شیب صعودی مداوم هستند. نشان‌دهنده دریفت تدریجی دستگاه یا تجمع رسوب/فرسایش فرآیند.`,
           severity: 'warning',
           batch: dataPoints[i].batchNumber
         });
@@ -186,7 +186,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
               </h3>
             </div>
             <p className="text-xs text-slate-500">
-              پایش سری زمانی بهمن‌ها بر مبنای خطوط میانگین (X̄)، حدود هشدار (±2SD)، حدود کنترل (±3SD) و مشخصات استاندارد مرجع.
+              پایش سری زمانی بچ‌ها بر مبنای خطوط میانگین (X̄)، حدود هشدار (±2SD)، حدود کنترل (±3SD) و مشخصات استاندارد مرجع.
             </p>
           </div>
 
@@ -221,6 +221,16 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
           </div>
         </div>
 
+        {(activeLimit.isDemoSpcBaseline || dataPoints.some((d) => d.isDemoData)) && (
+          <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-xl p-3 text-xs flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <strong>داده‌های تاریخی نمونه آموزشی (Demo SPC Baseline): </strong>
+              نقاط سری زمانی و خطوط کنترل آماری (Mean / UCL / LCL) صرفاً جهت آموزش و نمایش کارکرد نمودار شوهارت طراحی شده‌اند و نباید جایگزین خطوط مبنای کارخانه واقعی شوند. همچنین حدود قانونی LSL/USL نیازمند تطبیق نهایی بند با متن رسمی INSO هستند.
+            </div>
+          </div>
+        )}
+
         {/* The Visual Recharts Graph */}
         <div className="h-80 w-full pt-2">
           <ResponsiveContainer width="100%" height="100%">
@@ -229,7 +239,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
               <XAxis 
                 dataKey="batchNumber" 
                 tick={{ fontSize: 11, fill: '#64748b' }} 
-                label={{ value: 'شماره بهمن تولید (Production Batches)', position: 'insideBottom', offset: -12, fontSize: 11, fill: '#475569' }}
+                label={{ value: 'شماره بچ تولید (Production Batches)', position: 'insideBottom', offset: -12, fontSize: 11, fill: '#475569' }}
               />
               <YAxis 
                 domain={['auto', 'auto']}
@@ -242,7 +252,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
                     const d = payload[0].payload as QCTrendPoint;
                     return (
                       <div className="bg-slate-900 text-white p-3 rounded-xl shadow-xl text-xs space-y-1 font-mono border border-slate-700">
-                        <div className="font-bold text-emerald-400">بهمن: {d.batchNumber}</div>
+                        <div className="font-bold text-emerald-400">بچ: {d.batchNumber}</div>
                         <div>مقدار: {d.value} {currentDataset.unit}</div>
                         <div className="text-slate-400">تاریخ: {d.date}</div>
                         <div className="text-slate-400">آنالیست: {d.operator}</div>
@@ -311,7 +321,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
               <Line 
                 type="monotone" 
                 dataKey="value" 
-                name="مقدار اندازه‌گیری‌شده بهمن" 
+                name="مقدار اندازه‌گیری‌شده بچ" 
                 stroke="#4f46e5" 
                 strokeWidth={2.5}
                 dot={{ r: 4, fill: '#4f46e5', strokeWidth: 1, stroke: '#fff' }}
@@ -324,7 +334,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
         {/* Dataset Statistical Summary Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
           <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-center space-y-0.5">
-            <span className="text-[10px] text-slate-500 block font-medium">تعداد بهمن‌های پایش‌شده</span>
+            <span className="text-[10px] text-slate-500 block font-medium">تعداد بچ‌های پایش‌شده</span>
             <div className="text-xl font-bold font-mono text-slate-800">{n} Batch</div>
           </div>
           <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-center space-y-0.5">
@@ -384,7 +394,7 @@ export const ControlChartTrendAnalysis: React.FC<ControlChartTrendAnalysisProps>
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm">{v.nameFa}</span>
                     <span className="font-mono px-2 py-0.5 bg-white rounded border border-slate-200 font-bold">
-                      بهمن: {v.batch}
+                      بچ: {v.batch}
                     </span>
                   </div>
                   <p className="leading-relaxed font-medium">

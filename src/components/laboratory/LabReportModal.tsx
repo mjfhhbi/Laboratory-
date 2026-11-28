@@ -17,7 +17,8 @@ import {
   Tag,
   BookOpen,
   Award,
-  Clock
+  Clock,
+  AlertTriangle
 } from 'lucide-react';
 import { LabSession } from '../../types/laboratory';
 
@@ -140,38 +141,51 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
           </div>
 
           {/* Universal Evidence & Golden Rule Credibility Tier */}
-          <div className="p-3.5 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-stone-50 dark:bg-stone-850 border-stone-200 dark:border-stone-800 print:bg-white print:border-stone-300">
-            <div className="flex items-center gap-2.5">
-              {session.standardNumber && (session.standardNumber.toLowerCase().includes('inso') || session.standardNumber.toLowerCase().includes('isiri') || session.standardNumber.toLowerCase().includes('iso')) ? (
-                <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1.5">
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>سطح اعتبار: VERIFIED (تأییدشده رسمی)</span>
-                </span>
-              ) : session.standardNumber ? (
-                <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800 flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-amber-600" />
-                  <span>سطح اعتبار: SUPPORTED (پشتیبانی‌شده با منبع)</span>
-                </span>
-              ) : (
-                <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border border-rose-300 dark:border-rose-800 flex items-center gap-1.5">
-                  <XCircle className="w-3.5 h-3.5 text-rose-600" />
-                  <span>سطح اعتبار: UNVERIFIED (فاقد منبع استاندارد مصوب)</span>
-                </span>
-              )}
+          {(() => {
+            const hasLimitsSnapshot = !!(session.standardSnapshot?.acceptableLimits && session.standardSnapshot.acceptableLimits.length > 0);
+            const hasIndeterminate = conformance?.verdict === 'indeterminate';
+            const tier: 'SUPPORTED' | 'UNDER_REVIEW' | 'UNVERIFIED' =
+              !session.standardNumber
+                ? 'UNVERIFIED'
+                : hasLimitsSnapshot && !hasIndeterminate
+                ? 'SUPPORTED'
+                : 'UNDER_REVIEW';
 
-              <span className="text-[11px] text-stone-600 dark:text-stone-400">
-                {session.standardNumber && (session.standardNumber.toLowerCase().includes('inso') || session.standardNumber.toLowerCase().includes('isiri') || session.standardNumber.toLowerCase().includes('iso'))
-                  ? 'اطلاعات مستقیماً توسط Source معتبر پشتیبانی می‌شود.'
-                  : session.standardNumber
-                  ? 'اطلاعات از منابع موجود پشتیبانی می‌شود اما نیاز به بررسی بیشتر دارد.'
-                  : 'منبع کافی وجود ندارد و نباید به‌عنوان حقیقت قطعی نمایش داده شود.'}
-              </span>
-            </div>
+            return (
+              <div className="p-3.5 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-stone-50 dark:bg-stone-850 border-stone-200 dark:border-stone-800 print:bg-white print:border-stone-300">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  {tier === 'SUPPORTED' ? (
+                    <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800 flex items-center gap-1.5">
+                      <BookOpen className="w-3.5 h-3.5 text-amber-600" />
+                      <span>سطح اعتبار: SUPPORTED (مبتنی بر اسنپ‌شات استاندارد — فاقد فایل PDF پیوست در مخزن)</span>
+                    </span>
+                  ) : tier === 'UNDER_REVIEW' ? (
+                    <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-700 flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                      <span>سطح اعتبار: UNDER REVIEW (فاقد حدود پذیرش تاییدشده یا نیازمند تطبیق با متن رسمی)</span>
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border border-rose-300 dark:border-rose-800 flex items-center gap-1.5">
+                      <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                      <span>سطح اعتبار: UNVERIFIED (فاقد منبع استاندارد مصوب)</span>
+                    </span>
+                  )}
 
-            <div className="text-[10px] text-stone-500 font-medium">
-              ممیزی قانون طلایی: انطباق کامل با حدود استاندارد و منع جعل داده
-            </div>
-          </div>
+                  <span className="text-[11px] text-stone-600 dark:text-stone-400">
+                    {tier === 'SUPPORTED'
+                      ? 'ارزیابی بر اساس اسنپ‌شات حدود تعریف‌شده انجام شده است؛ تطبیق نهایی با متن رسمی استاندارد بر عهده مسئول فنی است.'
+                      : tier === 'UNDER_REVIEW'
+                      ? 'شماره استاندارد ذکر شده ولی حدود کمی کامل یا فایل مرجع رسمی پیوست نشده است و نتیجه نباید به‌عنوان تایید قطعی قانونی تلقی شود.'
+                      : 'منبع استاندارد کافی وجود ندارد و نباید به‌عنوان گواهی قطعی نمایش داده شود.'}
+                  </span>
+                </div>
+
+                <div className="text-[10px] text-stone-500 font-medium">
+                  ممیزی صداقت علمی: نمایش شفاف وضعیت اسنپ‌شات و حدود انطباق
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Test / Demo Mode Watermark Notice */}
           {session.isDemoOrTest && (
@@ -414,9 +428,9 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
           {stats && stats.validReplicatesCount > 0 && (
             <div>
               <h3 className="text-xs font-bold text-stone-900 dark:text-stone-100 mb-2 border-b border-stone-200 dark:border-stone-800 pb-1">
-                ۷. ارزیابی تکرارپذیری و شاخص‌های آماری (Repeatability & Dispersion)
+                ۷. ارزیابی تکرارپذیری، شاخص‌های آماری و عدم قطعیت (Repeatability & Uncertainty)
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-stone-50 dark:bg-stone-850 rounded-xl border border-stone-200 dark:border-stone-800">
+              <div className={`grid grid-cols-2 ${stats.expandedUncertainty !== undefined ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-2 p-3 bg-stone-50 dark:bg-stone-850 rounded-xl border border-stone-200 dark:border-stone-800`}>
                 <div>
                   <span className="text-[10px] text-stone-500 block">تعداد تکرار معتبر:</span>
                   <span className="font-mono font-bold">{stats.validReplicatesCount}</span>
@@ -433,6 +447,12 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
                   <span className="text-[10px] text-stone-500 block">اختلاف تکرارها (Range):</span>
                   <span className="font-mono font-bold">{stats.rangeDifference ?? '-'}</span>
                 </div>
+                {stats.expandedUncertainty !== undefined && (
+                  <div>
+                    <span className="text-[10px] text-stone-500 block">عدم قطعیت گسترده (U, k=2):</span>
+                    <span className="font-mono font-bold" dir="ltr">±{stats.expandedUncertainty}</span>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -444,18 +464,26 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
                 ۸. نتیجه نهایی و انطباق با حدود استاندارد ملی / بین‌المللی (Compliance Verdict)
               </h3>
               <div className={`p-4 rounded-xl border ${
-                conformance.isCompliant
+                conformance.verdict === 'compliant'
                   ? 'bg-emerald-50/60 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200'
-                  : 'bg-rose-50/60 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-200'
+                  : conformance.verdict === 'non_compliant'
+                  ? 'bg-rose-50/60 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-200'
+                  : 'bg-amber-50/60 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-950 dark:text-amber-200'
               }`}>
                 <div className="flex items-center gap-2 mb-1">
-                  {conformance.isCompliant ? (
+                  {conformance.verdict === 'compliant' ? (
                     <CheckCircle className="w-5 h-5 text-emerald-600" />
-                  ) : (
+                  ) : conformance.verdict === 'non_compliant' ? (
                     <XCircle className="w-5 h-5 text-rose-600" />
+                  ) : (
+                    <AlertTriangle className="w-5 h-5 text-amber-600" />
                   )}
                   <span className="font-bold text-sm">
-                    {conformance.isCompliant ? 'نتیجه نهایی: منطبق با استاندارد مرجع (PASS)' : 'نتیجه نهایی: عدم انطباق با حدود استاندارد (FAIL)'}
+                    {conformance.verdict === 'compliant'
+                      ? 'نتیجه نهایی: منطبق با حدود اسنپ‌شات استاندارد (PASS)'
+                      : conformance.verdict === 'non_compliant'
+                      ? 'نتیجه نهایی: عدم انطباق با حدود استاندارد (FAIL)'
+                      : 'نتیجه نهایی: قابل ارزیابی قطعی نیست / نیازمند بررسی (INDETERMINATE)'}
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed mt-1">
@@ -474,8 +502,8 @@ export const LabReportModal: React.FC<LabReportModalProps> = ({
             </div>
             <div className="border-t border-stone-300 dark:border-stone-700 pt-2">
               <span className="text-stone-500 block mb-1">تأیید مدیر کنترل کیفیت / مسئول فنی:</span>
-              <strong className="block font-bold">{session.supervisorName || 'دکتر مسئول آزمایشگاه'}</strong>
-              <span className="text-[10px] text-stone-400 font-mono block mt-1">تصدیق نهایی و صدور گواهی آزمون</span>
+              <strong className="block font-bold">{session.supervisorName || 'مسئول آزمایشگاه'}</strong>
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-mono block mt-1">پیش‌نویس گزارش داخلی (فاقد اعتبارنامه ISO/IEC 17025 — نیازمند تأیید رسمی)</span>
             </div>
           </div>
         </div>

@@ -39,11 +39,11 @@ export const QCQAOverview: React.FC<QCQAOverviewProps> = ({
         <div className="relative z-10 space-y-4 max-w-4xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
             <Award className="w-4 h-4" />
-            <span>سامانه کنترل کیفیت و تضمین کیفیت صنایع غذایی (ISO 17025 / GMP / GLP)</span>
+            <span>سامانه داخلی کنترل کیفیت و تضمین کیفیت (پیش‌نویس آموزشی • فاقد اعتبارنامه ISO/IEC 17025)</span>
           </div>
 
           <h2 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight leading-snug">
-            مدیریت یکپارچه نمونه‌ها، بهمن‌ها، ردیابی آزمون‌ها و پایش آماری SPC
+            مدیریت یکپارچه نمونه‌ها، بچ‌ها، ردیابی آزمون‌ها و پایش آماری SPC
           </h2>
 
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
@@ -56,12 +56,12 @@ export const QCQAOverview: React.FC<QCQAOverviewProps> = ({
               onClick={() => onNavigateToTab('samples')}
               className="bg-slate-800/80 hover:bg-slate-800 cursor-pointer p-4 rounded-2xl border border-slate-700/60 transition-all group space-y-1"
             >
-              <span className="text-xs text-slate-400 block font-medium">بهمن‌های ثبت‌شده</span>
+              <span className="text-xs text-slate-400 block font-medium">بچ‌های ثبت‌شده</span>
               <div className="text-2xl font-black font-mono text-emerald-400 group-hover:text-emerald-300">
                 {totalBatchesCount}
               </div>
               <span className="text-[10px] text-slate-500 flex items-center gap-1 group-hover:text-slate-300">
-                مشاهده نمونه‌ها و بهمن <ArrowRight className="w-2.5 h-2.5 rtl:rotate-180" />
+                مشاهده نمونه‌ها و بچ <ArrowRight className="w-2.5 h-2.5 rtl:rotate-180" />
               </span>
             </div>
 
@@ -116,7 +116,7 @@ export const QCQAOverview: React.FC<QCQAOverviewProps> = ({
               ماتریس تبیین تمایزات بنیادین کنترل کیفیت (QC) و تضمین کیفیت (QA)
             </h3>
             <p className="text-xs text-slate-500">
-              بررسی تطبیقی ۵ محور کلیدی در انطباق با الزامات ISO 17025 و صنایع فرآوری مواد غذایی.
+              بررسی تطبیقی ۵ محور کلیدی کنترل کیفیت (QC) و تضمین کیفیت (QA) در صنایع فرآوری مواد غذایی (کاربرد آموزشی/پشتیبانی آزمایشگاه).
             </p>
           </div>
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">

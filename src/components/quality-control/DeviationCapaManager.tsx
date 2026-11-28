@@ -91,7 +91,7 @@ export const DeviationCapaManager: React.FC<DeviationCapaManagerProps> = ({
         rootCauseSummaryFa: newDeviation.rootCauseAnalysisFa?.rootCauseSummaryFa || 'بررسی اولیه انجام شد.',
         fiveWhysSummaryFa: newDeviation.rootCauseAnalysisFa?.fiveWhysSummaryFa?.filter(Boolean)
       },
-      immediateCorrectionFa: newDeviation.immediateCorrectionFa || 'ایزولاسیون و الصاق برچسب قرنطینه بر روی بهمن.',
+      immediateCorrectionFa: newDeviation.immediateCorrectionFa || 'ایزولاسیون و الصاق برچسب قرنطینه بر روی بچ.',
       productDisposition: newDeviation.productDisposition || 'quarantine',
       reportedBy: newDeviation.reportedBy || 'کارشناس QC',
       status: 'investigating'
@@ -284,7 +284,7 @@ export const DeviationCapaManager: React.FC<DeviationCapaManagerProps> = ({
 
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-700">تصمیم‌گیری بهمن:</span>
+                    <span className="font-bold text-slate-700">تصمیم‌گیری بچ:</span>
                     <span className="font-bold text-rose-700 font-mono">
                       {dev.productDisposition === 'quarantine' ? 'قرنطینه کامل' : dev.productDisposition === 'rework' ? 'بازفرآوری (Rework)' : 'ابطال و امحاء'}
                     </span>
@@ -396,7 +396,7 @@ export const DeviationCapaManager: React.FC<DeviationCapaManagerProps> = ({
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold"
                   >
                     <option value="critical">بحرانی (Critical) - توقف فوری خط</option>
-                    <option value="major">عمده (Major) - قرنطینه بهمن</option>
+                    <option value="major">عمده (Major) - قرنطینه بچ</option>
                     <option value="minor">جزئی (Minor) - اقدام اصلاحی درون‌واحدی</option>
                   </select>
                 </div>
@@ -419,7 +419,7 @@ export const DeviationCapaManager: React.FC<DeviationCapaManagerProps> = ({
                 <textarea
                   rows={3}
                   required
-                  placeholder="شرح شرایط وقوع، شماره بهمن، نتایج آزمون و مشاهدات عینی..."
+                  placeholder="شرح شرایط وقوع، شماره بچ، نتایج آزمون و مشاهدات عینی..."
                   value={newDeviation.descriptionFa}
                   onChange={(e) => setNewDeviation({ ...newDeviation, descriptionFa: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg"
@@ -447,7 +447,7 @@ export const DeviationCapaManager: React.FC<DeviationCapaManagerProps> = ({
                 <label className="block font-bold text-slate-700 mb-1">اقدام فوری و مهار واقعه (Immediate Containment)</label>
                 <input
                   type="text"
-                  placeholder="مثال: الصاق برچسب قرنطینه و مسدودسازی خروج بهمن از انبار"
+                  placeholder="مثال: الصاق برچسب قرنطینه و مسدودسازی خروج بچ از انبار"
                   value={newDeviation.immediateCorrectionFa}
                   onChange={(e) => setNewDeviation({ ...newDeviation, immediateCorrectionFa: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg"

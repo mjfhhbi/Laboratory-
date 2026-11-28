@@ -38,8 +38,8 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
         source: {
           organization: 'INSO',
           standardNumber: 'INSO 4178',
-          clauseOrSection: 'بند ۶-۱: آماده‌سازی آزمایه روغن‌های مایع',
-          verificationStatus: 'VERIFIED'
+          clauseOrSection: 'آماده‌سازی آزمایه روغن‌های مایع (شماره بند دقیق نیازمند تطبیق با متن رسمی INSO 4178)',
+          verificationStatus: 'SUPPORTED'
         },
         sample: {
           sampleType: 'روغن مایع خوراکی زلال و فاقد رسوب',
@@ -91,18 +91,18 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
       },
       {
         id: 'method_chem_acid_solid_fats',
-        methodTitleFa: 'روش ۲: آماده‌سازی چربی‌های جامد، مارگارین و کره (ذوب و حذف فاز آبی)',
-        methodTitleEn: 'Method 2: Melting & Dehydration of Solid Fats & Emulsions',
-        applicableMatrices: ['روغن نباتی هیدروژنه جامد', 'کره پاستوریزه', 'مارگارین', 'چربی حیوانی و دنبه', 'روغن پالم استئارین'],
+        methodTitleFa: 'روش ۲: آماده‌سازی چربی‌های جامد غیرشیری، مارگارین و روغن جامد (برای کره از ISO 1740 / IDF 6 استفاده شود)',
+        methodTitleEn: 'Method 2: Melting & Dehydration of Non-Dairy Solid Fats & Margarine (Use ISO 1740 / IDF 6 for Butter)',
+        applicableMatrices: ['روغن نباتی هیدروژنه جامد', 'مارگارین (مخلوط غیرشیری)', 'چربی حیوانی غیرشیری', 'روغن پالم استئارین'],
         isDefault: false,
         source: {
           organization: 'ISO',
-          standardNumber: 'ISO 660',
-          clauseOrSection: 'Clause 7.2: Preparation of solid and emulsion fats',
-          verificationStatus: 'VERIFIED'
+          standardNumber: 'ISO 660:2020',
+          clauseOrSection: 'دامنه کاربرد: چربی‌های گیاهی و حیوانی (برای چربی شیر و کره باید ISO 1740 / IDF 6 به کار رود — فاقد PDF محلی برای تایید بند دقیق)',
+          verificationStatus: 'SUPPORTED'
         },
         sample: {
-          sampleType: 'چربی جامد یا امولسیون کره/مارگارین حاوی آب و پروتئین',
+          sampleType: 'چربی جامد یا مارگارین حاوی آب و امولسیون غیرشیری',
           sampleAmount: '۱۰ الی ۲۰ گرم آزمایه مذاب‌شده',
           tolerance: '± ۰.۰۰۱ گرم',
           matrixNotes: 'تفکیک فاز چربی از فاز آب، نمک و پروتئین شیر پیش از تیتراسیون الزامی است.'
@@ -218,33 +218,40 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
       'از هود شیمیایی دارای استاندارد ضد جرقه استفاده شود.'
     ],
     standardReference: {
-      organization: 'INSO',
-      standardNumber: 'INSO 4179 (معادل ISO 660)',
+      organization: 'ISO',
+      standardNumber: 'ISO 660:2020 (ارجاع INSO 4178/4179 نیازمند تطبیق با متن رسمی INSO؛ برای کره: ISO 1740)',
       titleFa: 'روغن‌ها و چربی‌های گیاهی و حیوانی - تعیین عدد اسیدی و اسیدیته',
       titleEn: 'Animal and vegetable fats and oils - Determination of acid value and acidity',
-      publicationYear: '1393 (2014)',
-      jurisdiction: 'iranian_national',
+      publicationYear: '2020',
+      jurisdiction: 'international_foreign',
       isOfficialAdopted: true
     },
     sources: [
-      {
-        sourceId: 'src_inso_4179',
-        citationShort: 'استاندارد ملی ایران ۴۱۷۹',
-        fullTitle: 'روغن‌ها و چربی‌های گیاهی و حیوانی - تعیین عدد اسیدی و اسیدیته',
-        verificationGrade: 'grade_a',
-        verificationStatus: 'verified_standard'
-      },
       {
         sourceId: 'src_iso_660',
         citationShort: 'ISO 660:2020',
         fullTitle: 'Animal and vegetable fats and oils — Determination of acid value and acidity',
         verificationGrade: 'grade_a',
         verificationStatus: 'verified_standard'
+      },
+      {
+        sourceId: 'src_iso_1740',
+        citationShort: 'ISO 1740:2004 (IDF 6)',
+        fullTitle: 'Milkfat products and butter — Determination of fat acidity (مخصوص کره و چربی شیر)',
+        verificationGrade: 'grade_a',
+        verificationStatus: 'verified_standard'
+      },
+      {
+        sourceId: 'src_inso_4179',
+        citationShort: 'INSO 4178 / 4179 (نیازمند تطبیق با PDF رسمی)',
+        fullTitle: 'روغن‌ها و چربی‌های گیاهی و حیوانی - تعیین عدد اسیدی و اسیدیته',
+        verificationGrade: 'grade_b',
+        verificationStatus: 'unverified_pending_review'
       }
     ],
     verificationStatus: 'verified_standard',
     reliabilityGrade: 'grade_a',
-    tags: ['روغن‌ها و چربی‌ها', 'عدد اسیدی', 'FFA', 'INSO 4179', 'ISO 660'],
+    tags: ['روغن‌ها و چربی‌ها', 'عدد اسیدی', 'FFA', 'ISO 660', 'ISO 1740'],
     title: 'تعیین عدد اسیدی و اسیدیته آزاد در روغن‌ها و چربی‌های خوراکی',
     category: 'food_chemistry',
     product: 'روغن‌ها و چربی‌های خوراکی گیاهی و حیوانی',
@@ -362,11 +369,13 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
       }
     ],
     notes: [
+      'محدودیت ماتریس: استاندارد ISO 660 برای روغن‌های گیاهی و چربی‌های غیرشیری است؛ برای تعیین اسیدیته کره و چربی شیر باید از روش اختصاصی ISO 1740 (IDF 6) استفاده شود.',
+      'یادداشت استانداردسازی ملی: در پایگاه INSO، تطبیق دقیق بین شماره استاندارد عدد اسیدی و عدد پراکسید (سری ۴۱۷۸/۴۱۷۹) به علت نبود متن PDF رسمی در مخزن نیازمند بررسی کارشناس است.',
       'در روغن‌های تیره و تصفیه‌نشده که تغییر رنگ فنل‌فتالئین به سختی قابل مشاهده است، می‌توان از شناساگر پتانسیومتری (الکترود شیشه‌ای pH) استفاده نمود.',
       'محلول هیدروکسید پتاسیم باید ماهانه با محلول استاندارد پتاسیم هیدروژن فتالات (KHP) استانداردسازی مجدد گردد.'
     ],
-    version: '1.0.0',
-    lastVerified: '2024-05-15',
+    version: '1.1.0',
+    lastVerified: '2026-11-26',
     offlineAvailable: true,
     isVerifiedProtocol: true,
     createdAt: new Date().toISOString(),
@@ -405,8 +414,8 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
         source: {
           organization: 'INSO',
           standardNumber: 'INSO 356',
-          clauseOrSection: 'بند ۸-۲: آماده‌سازی سوسپانسیون اولیه نمونه‌های جامد',
-          verificationStatus: 'VERIFIED'
+          clauseOrSection: 'آماده‌سازی سوسپانسیون اولیه نمونه‌های جامد (شماره بند دقیق نیازمند تطبیق با متن رسمی INSO 356 / ISO 6887-1)',
+          verificationStatus: 'SUPPORTED'
         },
         sample: {
           sampleType: 'ماتریس غذایی جامد، پودری یا چسبنده',
@@ -470,8 +479,8 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
         source: {
           organization: 'ISO',
           standardNumber: 'ISO 6887-5',
-          clauseOrSection: 'Clause 9.1: Primary dilution of milk and liquid dairy products',
-          verificationStatus: 'VERIFIED'
+          clauseOrSection: 'آماده‌سازی و رقت اولیه شیر و فرآورده‌های شیری مایع (شماره بند دقیق نیازمند تطبیق با متن رسمی ISO 6887-5:2017)',
+          verificationStatus: 'SUPPORTED'
         },
         sample: {
           sampleType: 'مایع همگن فاقد ذرات درشت',
@@ -1223,35 +1232,43 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
       'اسید استیک گلاسیال به شدت خورنده و بخارات آن سوزاننده مجاری تنفسی است؛ کار فقط زیر هود انجام شود.'
     ],
     standardReference: {
-      organization: 'INSO',
-      standardNumber: 'INSO 4179 (معادل ISO 3960 / AOCS Cd 8b-90)',
+      organization: 'ISO',
+      standardNumber: 'ISO 3960:2017 / AOCS Cd 8b-90 (ارجاع INSO 4179 نیازمند تطبیق رسمی)',
       titleFa: 'روغن‌ها و چربی‌های گیاهی و حیوانی - تعیین عدد پراکسید به روش یدومتری',
       titleEn: 'Animal and vegetable fats and oils - Determination of peroxide value - Iodometric (visual) endpoint determination',
-      publicationYear: '1393 (2017)',
-      jurisdiction: 'iranian_national',
+      publicationYear: '2017',
+      jurisdiction: 'international_foreign',
       isOfficialAdopted: true
     },
     sources: [
-      {
-        sourceId: 'src_inso_4179_pv',
-        citationShort: 'استاندارد ملی ایران ۴۱۷۹',
-        fullTitle: 'روغن‌ها و چربی‌های گیاهی و حیوانی - تعیین عدد پراکسید',
-        verificationGrade: 'grade_a',
-        verificationStatus: 'verified_standard'
-      },
       {
         sourceId: 'src_iso_3960',
         citationShort: 'ISO 3960:2017',
         fullTitle: 'Animal and vegetable fats and oils — Determination of peroxide value — Iodometric endpoint determination',
         verificationGrade: 'grade_a',
         verificationStatus: 'verified_standard'
+      },
+      {
+        sourceId: 'src_aoac_965_33',
+        citationShort: 'AOAC 965.33',
+        fullTitle: 'Peroxide Value of Oils and Fats (Titrimetric Method)',
+        verificationGrade: 'grade_a',
+        verificationStatus: 'verified_standard'
+      },
+      {
+        sourceId: 'src_inso_4179_pv',
+        citationShort: 'INSO 4179 (نیازمند تطبیق با PDF رسمی)',
+        fullTitle: 'روغن‌ها و چربی‌های گیاهی و حیوانی - تعیین عدد پراکسید (در انتظار استعلام شماره استاندارد ملی از کاتالوگ INSO)',
+        verificationGrade: 'grade_b',
+        verificationStatus: 'unverified_pending_review'
       }
     ],
     verificationStatus: 'verified_standard',
     reliabilityGrade: 'grade_a',
-    tags: ['روغن‌ها و چربی‌ها', 'عدد پراکسید', 'PV', 'INSO 4179', 'ISO 3960', 'AOCS Cd 8b-90'],
+    tags: ['روغن‌ها و چربی‌ها', 'عدد پراکسید', 'PV', 'ISO 3960', 'AOCS Cd 8b-90', 'AOAC 965.33'],
     offlineAvailable: true,
     isVerifiedProtocol: true,
+    lastVerified: '2026-11-26',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   },
@@ -1263,9 +1280,9 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
     titleFa: 'تعیین درصد چربی در شیر به روش ژربیر (Gerber Fat Method)',
     titleEn: 'Determination of Fat Content in Milk by Gerber Butyrometric Acid Method',
     domain: 'dairy',
-    objective: 'سنجش سریع درصد وزنی/حجمی چربی شیر خام و پاستوریزه جهت کنترل کیفیت دریافت و استانداردسازی خط تولید',
-    scope: 'شیر خام، شیر پاستوریزه، شیر استریل (UHT) و شیر بازساخته',
-    principle: 'تخریب غشای گلبول‌های چربی و حل کردن پروتئین‌های شیر توسط اسید سولفوریک ویژه ژربیر؛ تسهیل جداسازی فاز چربی با الکل ایزوآمیل؛ جداسازی در ستون مدرج بوتیرومتر با نیروی گریز از مرکز در دمای ۶۵ درجه سلسیوس.',
+    objective: 'سنجش سریع درصد وزنی/حجمی چربی شیر خام و شیر پاستوریزه غیرهموژنیزه جهت کنترل کیفیت دریافت و استانداردسازی خط تولید',
+    scope: 'فقط شیر خام غیرهموژنیزه و شیر پاستوریزه غیرهموژنیزه. هشدار فنی الزامی: مطابق دامنه رسمی ISO 19662:2018، روش ژربیر برای شیرهای هموژنیزه (از جمله شیر پاستوریزه هموژنیزه و شیر استریل UHT هموژنیزه) کاربرد ندارد و مجاز نیست؛ برای شیر هموژنیزه و UHT باید از روش مرجع وزنی ISO 23318:2022 (IDF 249:2022؛ جایگزین ISO 1211:2010 منسوخ) استفاده شود.',
+    principle: 'تخریب غشای گلبول‌های چربی و حل کردن پروتئین‌های شیر توسط اسید سولفوریک ویژه ژربیر؛ تسهیل جداسازی فاز چربی با الکل ایزوآمیل؛ جداسازی در ستون مدرج بوتیرومتر با نیروی گریز از مرکز در دمای ۶۵ درجه سلسیوس (مطابق ISO 19662:2018 / IDF 238 که جایگزین ISO 2446 شده است و مختص شیر غیرهموژنیزه است).',
     equipment: [
       { name: 'سانتریفوژ ویژه ژربیر مجهز به گرمکن ۶۵ درجه', nameEn: 'Gerber Centrifuge', specification: 'سرعت ۱۱۰۰ ± ۵۰ دور در دقیقه', isRequired: true },
       { name: 'بوتیرومترهای استاندارد شیر (۰ تا ۸ درصد)', nameEn: 'Gerber Milk Butyrometers (0-8%)', isRequired: true },
@@ -1277,7 +1294,7 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
       { name: 'اسید سولفوریک ویژه ژربیر (چگالی ۱.۸۲۰ ± ۰.۰۰۵ در ۲۰ درجه)', nameEn: 'Gerber Sulfuric Acid', grade: 'Gerber Grade', hazardClass: 'خورنده قوی و گرمازا' },
       { name: 'الکل ایزوآمیل فاقد چربی (چگالی ۰.۸۱۱ ± ۰.۰۰۳)', nameEn: 'Amyl Alcohol Fat-free', grade: 'Gerber Grade', hazardClass: 'سمی و اشتعال‌پذیر' }
     ],
-    samplePreparation: 'شیر تا دمای ۲۰ الی ۳۰ درجه ملایم گرم شده و به آرامی همگن می‌شود بدون ایجاد کف.',
+    samplePreparation: 'ابتدا وضعیت هموژنیزاسیون نمونه بررسی شود: اگر نمونه شیر هموژنیزه یا UHT هموژنیزه است، این پروتکل (ژربیر) را متوقف کرده و آزمون را طبق روش مرجع وزنی ISO 23318:2022 (IDF 249:2022؛ جایگزین ISO 1211:2010 منسوخ) اجرا کنید. برای شیر غیرهموژنیزه، نمونه تا دمای ۲۰ الی ۳۰ درجه ملایم گرم شده و به آرامی بدون کف‌کردن یکنواخت شود.',
     solutionsPreparation: 'بررسی عدم حضور چربی در ایزوآمیل الکل.',
     environmentalConditions: {
       temperatureRange: 'دمای محیط ۲۰ الی ۲۵ درجه سلسیوس',
@@ -1292,7 +1309,7 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
       {
         stepNumber: 2,
         title: 'افزودن نمونه شیر و ایزوآمیل الکل',
-        description: 'مقدار ۱۰.۷۵ میلی‌لیتر شیر را به آرامی روی لایه اسید تخلیه کرده و ۱.۰ میلی‌لیتر ایزوآمیل الکل روی آن بریزید.'
+        description: 'مقدار ۱۰.۷۵ میلی‌لیتر شیر غیرهموژنیزه را به آرامی روی لایه اسید تخلیه کرده و ۱.۰ میلی‌لیتر ایزوآمیل الکل روی آن بریزید.'
       },
       {
         stepNumber: 3,
@@ -1302,7 +1319,7 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
       {
         stepNumber: 4,
         title: 'قرائت در بن‌ماری ۶۵ درجه',
-        description: 'بوتیرومتر را ۵ دقیقه در بن‌ماری ۶۵ درجه قرار داده و درصد چربی را قرائت فرمایید.'
+        description: 'بوتیرومتر را ۵ دقیقه در بن‌ماری ۶۵ درجه قرار داده و درصد چربی را قرائت فرمایید. (تاکید: این روش برای شیر هموژنیزه و UHT معتبر نیست؛ برای این ماتریس‌ها صرفاً روش وزنی ISO 23318:2022 ملاک است.)'
       }
     ],
     calculations: {
@@ -1319,24 +1336,39 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
     },
     potentialErrors: [
       'سرد شدن بوتیرومتر قبل از قرائت چربی',
-      'چگالی نامناسب اسید سولفوریک'
+      'چگالی نامناسب اسید سولفوریک',
+      'خطای کاربردی اجرای روش ژربیر روی شیر هموژنیزه یا UHT (مستثنی‌شده در ISO 19662:2018) که به‌علت گلبول‌های بسیار ریز چربی منجر به جداسازی ناقص و خطای منفی می‌شود؛ باید از ISO 23318:2022 استفاده شود'
     ],
     safetyNotes: [
       'واکنش اسید و شیر به شدت گرمازا است؛ استفاده از شیلد صورت و دستکش الزامی است.'
     ],
     standardReference: {
-      organization: 'INSO',
-      standardNumber: 'INSO 366 (معادل ISO 2446 / IDF 105)',
-      titleFa: 'شیر و فرآورده‌های آن - تعیین مقدار چربی به روش ژربیر',
-      titleEn: 'Milk - Determination of fat content - Gerber method',
-      publicationYear: '1392 (2013)',
-      jurisdiction: 'iranian_national',
+      organization: 'ISO',
+      standardNumber: 'ISO 19662:2018 / IDF 238 (جایگزین ISO 2446؛ معادل ملی: INSO 366؛ مرجع شیر هموژنیزه/UHT: ISO 23318:2022)',
+      titleFa: 'شیر و فرآورده‌های آن - تعیین مقدار چربی به روش ژربیر (غیرهموژنیزه)',
+      titleEn: 'Milk - Determination of fat content - Gerber method (ISO 19662:2018 / IDF 238:2018; excludes homogenized milk)',
+      publicationYear: '2018',
+      jurisdiction: 'international_foreign',
       isOfficialAdopted: true
     },
     sources: [
       {
+        sourceId: 'src_iso_19662',
+        citationShort: 'ISO 19662:2018 (IDF 238:2018)',
+        fullTitle: 'Milk — Determination of fat content — Gerber method (Supersedes ISO 2446:2008; excludes homogenized milk)',
+        verificationGrade: 'grade_a',
+        verificationStatus: 'verified_standard'
+      },
+      {
+        sourceId: 'src_iso_23318',
+        citationShort: 'ISO 23318:2022 (IDF 249:2022)',
+        fullTitle: 'Milk, dried milk products and cream — Determination of fat content — Gravimetric reference method (Replaces withdrawn ISO 1211:2010; valid for homogenized & UHT milk)',
+        verificationGrade: 'grade_a',
+        verificationStatus: 'verified_standard'
+      },
+      {
         sourceId: 'src_inso_366',
-        citationShort: 'استاندارد ملی ایران ۳۶۶',
+        citationShort: 'INSO 366 (نیازمند تطبیق با ISO 19662 و متن رسمی)',
         fullTitle: 'شیر و فرآورده‌های شیری - تعیین چربی به روش ژربیر',
         verificationGrade: 'grade_a',
         verificationStatus: 'verified_standard'
@@ -1344,9 +1376,10 @@ export const VERIFIED_BENCHMARK_EXPERIMENTS: FoodExperiment[] = [
     ],
     verificationStatus: 'verified_standard',
     reliabilityGrade: 'grade_a',
-    tags: ['لبنیات', 'شیر', 'چربی ژربیر', 'Gerber', 'INSO 366', 'ISO 2446'],
+    tags: ['لبنیات', 'شیر', 'چربی ژربیر', 'Gerber', 'ISO 19662', 'ISO 23318', 'INSO 366'],
     offlineAvailable: true,
     isVerifiedProtocol: true,
+    lastVerified: '2026-11-26',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   },

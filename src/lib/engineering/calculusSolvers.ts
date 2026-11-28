@@ -90,13 +90,16 @@ export const PROBLEM_ODE_RK4_KINETICS: MscEngineeringProblem = {
     });
 
     for (let i = 1; i <= stepsCount; i++) {
-      const k1 = h * f(t, C);
-      const k2 = h * f(t + h / 2, C + k1 / 2);
-      const k3 = h * f(t + h / 2, C + k2 / 2);
-      const k4 = h * f(t + h, C + k3);
+      const hStep = Math.min(h, tTotal - t);
+      if (hStep <= 1e-12) break;
+
+      const k1 = hStep * f(t, C);
+      const k2 = hStep * f(t + hStep / 2, C + k1 / 2);
+      const k3 = hStep * f(t + hStep / 2, C + k2 / 2);
+      const k4 = hStep * f(t + hStep, C + k3);
 
       C = C + (k1 + 2 * k2 + 2 * k3 + k4) / 6.0;
-      t = Math.min(t + h, tTotal);
+      t = t + hStep;
 
       table.push({
         step: i,
@@ -105,7 +108,7 @@ export const PROBLEM_ODE_RK4_KINETICS: MscEngineeringProblem = {
         retention: `${((Math.max(0, C) / C0) * 100).toFixed(1)}%`
       });
 
-      if (t >= tTotal) break;
+      if (t >= tTotal - 1e-12) break;
     }
 
     const finalConc = Math.max(0, C);
@@ -177,7 +180,7 @@ export const PROBLEM_ODE_RK4_KINETICS: MscEngineeringProblem = {
 t, k, n, C0 = sp.symbols('t k n C0', positive=True)
 C = sp.Function('C')(t)
 
-ode = sp.Eq(C.diff(t), -k * C)
+ode = sp.Eq(C.diff(t), -k * (C ** n))
 general_sol = sp.dsolve(ode, C)
 particular_sol = sp.dsolve(ode, C, ics={C.subs(t, 0): C0})
 
@@ -185,7 +188,7 @@ print("Symbolic ODE Solution:")
 print(sp.pretty(particular_sol))
 
 # Substitute numerical values
-numeric_val = particular_sol.rhs.subs({C0: ${C0}, k: ${k}, t: ${tTotal}})
+numeric_val = particular_sol.rhs.subs({C0: ${C0}, k: ${k}, n: ${n}, t: ${tTotal}})
 print(f"Final Concentration at t=${tTotal} min: {float(numeric_val):.3f} mg/100g")`,
       iterationTable: table
     };

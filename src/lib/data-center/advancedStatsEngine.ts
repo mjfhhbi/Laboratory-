@@ -117,8 +117,8 @@ export function computeAdvancedDescriptiveStats(
 
   // Confidence Intervals for mean (95% and 99%)
   const df = Math.max(1, n - 1);
-  const t95 = criticalT(df, 0.05);
-  const t99 = criticalT(df, 0.01);
+  const t95 = criticalT(0.05, df);
+  const t99 = criticalT(0.01, df);
 
   const ci95Lower = mean - t95 * sem;
   const ci95Upper = mean + t95 * sem;
@@ -211,7 +211,7 @@ export function detectOutliers(
   const gStat = sd > 0 ? maxAbsDev / sd : 0;
   // Approximate Grubbs critical value for alpha=0.05
   const n = values.filter(v => typeof v === 'number' && !isNaN(v)).length;
-  const tVal = criticalT(Math.max(1, n - 2), 0.05 / (2 * n));
+  const tVal = n >= 3 ? criticalT(0.05 / (2 * n), Math.max(1, n - 2)) : 0;
   const criticalG = n > 2 ? ((n - 1) / Math.sqrt(n)) * Math.sqrt((tVal * tVal) / (n - 2 + tVal * tVal)) : 0;
 
   return {
@@ -479,7 +479,10 @@ export function fitRegressionModel(
     fittedCurve.push({ x: Math.round(curX * 1000) / 1000, y: Math.round(predict(curX) * 1000) / 1000 });
   }
 
-  const pVal = studentTPValue(Math.max(1, n - 2), Math.sqrt(Math.max(0, (r2 * (n - 2)) / Math.max(1e-6, 1 - r2))));
+  const regDf = Math.max(1, n - 2);
+  const pVal = r2 >= 1.0
+    ? 0.0
+    : studentTPValue(Math.sqrt(Math.max(0, (r2 * regDf) / Math.max(1e-12, 1 - r2))), regDf);
 
   return {
     modelType,
@@ -625,7 +628,7 @@ export function calculateOneWayAnovaFromGroups(
   const msWithin = dfWithin > 0 ? ssWithin / dfWithin : 1e-6;
 
   const fStat = msWithin > 0 ? msBetween / msWithin : 0;
-  const pVal = fDistributionPValue(dfBetween, dfWithin, fStat);
+  const pVal = fDistributionPValue(fStat, dfBetween, dfWithin);
 
   return {
     fStatistic: Math.round(fStat * 1000) / 1000,

@@ -148,15 +148,15 @@ export function solveFormulationLP(problem: FormulationProblem): OptimizationRes
   }
 
   const x = solution.x;
-  let totalCostPerKg = 0;
+  let totalCostPerKgRaw = 0;
   let totalPct = 0;
 
   const ingredientShares: IngredientResultShare[] = ingredients.map((ing, i) => {
     const pct = Math.max(0, Math.round(x[i] * 1000) / 1000);
     totalPct += pct;
     const batchQty = Math.round((pct / 100.0) * problem.batchSizeKg * 1000) / 1000;
-    const costContribution = Math.round((pct / 100.0) * ing.costPerKg);
-    totalCostPerKg += costContribution;
+    const rawCostContrib = (x[i] / 100.0) * ing.costPerKg;
+    totalCostPerKgRaw += rawCostContrib;
 
     return {
       ingredientId: ing.id,
@@ -165,12 +165,13 @@ export function solveFormulationLP(problem: FormulationProblem): OptimizationRes
       costPerKg: ing.costPerKg,
       percentage: pct,
       batchQuantityKg: batchQty,
-      costContribution,
+      costContribution: Math.round(rawCostContrib * 100) / 100,
       costPercentOfTotal: 0,
       reducedCost: solution.reducedCosts ? Math.round(solution.reducedCosts[i] * 100) / 100 : 0
     };
   });
 
+  const totalCostPerKg = totalCostPerKgRaw;
   ingredientShares.forEach(share => {
     share.costPercentOfTotal = totalCostPerKg > 0 
       ? Math.round((share.costContribution / totalCostPerKg) * 1000) / 10 
@@ -246,20 +247,23 @@ export function solveFormulationLP(problem: FormulationProblem): OptimizationRes
     };
   });
 
-  const shadowPrices = (solution.shadowPrices || []).slice(0, 4).map(sp => ({
-    constraintNameFa: sp.nameFa,
-    shadowPrice: Math.round(sp.value * 100) / 100,
-    interpretationFa: sp.value > 0
-      ? `با تغییر ۱ واحد از این قید، هزینه هر کیلوگرم محصول حدود ${Math.abs(Math.round(sp.value))} تومان تغییر می‌کند.`
-      : 'این قید در نقطه بهینه فعال (Binding) است.'
-  }));
+  const shadowPrices = (solution.shadowPrices || [])
+    .filter(sp => Math.abs(sp.value) > 1e-6)
+    .slice(0, 6)
+    .map(sp => ({
+      constraintNameFa: sp.nameFa,
+      shadowPrice: Math.round(sp.value * 100) / 100,
+      interpretationFa: sp.value >= 0
+        ? `افزایش ۱ واحد از این قید، هزینه هر کیلوگرم محصول را حدود ${Math.abs(sp.value).toFixed(2)} ${problem.ingredients[0]?.costCurrency || 'واحد پول'} افزایش می‌دهد.`
+        : `افزایش ۱ واحد از این قید، هزینه هر کیلوگرم محصول را حدود ${Math.abs(sp.value).toFixed(2)} ${problem.ingredients[0]?.costCurrency || 'واحد پول'} کاهش می‌دهد.`
+    }));
 
   return {
     isFeasible: true,
     statusMessageFa: 'فرمولاسیون بهینه با موفقیت محاسبه شد (کمترین هزینه با رعایت ۱۰۰٪ استانداردها)',
     statusMessageEn: 'Optimal formulation found satisfying all INSO/Codex constraints',
-    totalCostPerKg: Math.round(totalCostPerKg),
-    totalCostBatch: Math.round(totalCostPerKg * (problem.batchSizeKg / 1.0)),
+    totalCostPerKg: Math.round(totalCostPerKg * 100) / 100,
+    totalCostBatch: Math.round(totalCostPerKg * problem.batchSizeKg * 100) / 100,
     costCurrency: problem.ingredients[0]?.costCurrency || 'تومان',
     totalPercentage: Math.round(totalPct * 10) / 10,
     ingredientShares,
@@ -267,7 +271,7 @@ export function solveFormulationLP(problem: FormulationProblem): OptimizationRes
     constraintChecks,
     shadowPrices,
     iterationsCount: solution.iterations,
-    solverMethod: 'Two-Phase Primal Simplex Algorithm with Highs Presolve'
+    solverMethod: 'Two-Phase Primal Simplex Algorithm'
   };
 }
 
@@ -304,18 +308,25 @@ function runTwoPhaseSimplex(c: number[], rows: ConstraintRow[], n: number): Simp
 
   let logicalIdx = n;
   let artIdx = n + numLogical;
+  const rowDualCols: Array<{ nameFa: string; colIdx: number; type: 'eq' | 'le' | 'ge'; scale: number }> = [];
 
   for (let i = 0; i < m; i++) {
     const r = rows[i];
     for (let j = 0; j < n; j++) T[i][j] = r.coeffs[j];
     T[i][totalVars] = r.rhs;
 
+    // Nutrient rows scale RHS by 100; ingredient bounds and mass balance are direct 1% steps
+    const isNutrientRow = !r.nameFa.startsWith('موازنه جرم کل') && !r.nameFa.startsWith('حداقل مصرف') && !r.nameFa.startsWith('حداکثر سقف');
+    const unitScale = isNutrientRow ? 100.0 : 1.0;
+
     if (r.type === 'le') {
       T[i][logicalIdx] = 1.0;
       basis[i] = logicalIdx;
+      rowDualCols.push({ nameFa: r.nameFa, colIdx: logicalIdx, type: 'le', scale: unitScale });
       logicalIdx++;
     } else if (r.type === 'ge') {
       T[i][logicalIdx] = -1.0;
+      rowDualCols.push({ nameFa: r.nameFa, colIdx: logicalIdx, type: 'ge', scale: unitScale });
       logicalIdx++;
       T[i][artIdx] = 1.0;
       basis[i] = artIdx;
@@ -323,6 +334,7 @@ function runTwoPhaseSimplex(c: number[], rows: ConstraintRow[], n: number): Simp
     } else { // eq
       T[i][artIdx] = 1.0;
       basis[i] = artIdx;
+      rowDualCols.push({ nameFa: r.nameFa, colIdx: artIdx, type: 'eq', scale: unitScale });
       artIdx++;
     }
   }
@@ -436,16 +448,27 @@ function runTwoPhaseSimplex(c: number[], rows: ConstraintRow[], n: number): Simp
     }
   }
 
-  // Reduced costs
+  // Reduced costs (dZ/dx_j = -T[phase2Row][j] for non-basic x_j)
   const reducedCosts = new Array(n).fill(0.0);
   for (let j = 0; j < n; j++) {
     reducedCosts[j] = Math.max(0, -T[phase2Row][j]);
   }
 
+  // Dual shadow prices dZ / d(constraint_limit)
+  const shadowPrices = rowDualCols.map((rc) => {
+    const tVal = T[phase2Row][rc.colIdx];
+    const dZ_dRhs = rc.type === 'ge' ? -tVal : tVal;
+    return {
+      nameFa: rc.nameFa,
+      value: dZ_dRhs * rc.scale
+    };
+  });
+
   return {
     isFeasible: true,
     x,
     reducedCosts,
+    shadowPrices,
     iterations: iter
   };
 }

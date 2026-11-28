@@ -158,7 +158,7 @@ export const SolutionLabelModal: React.FC<SolutionLabelModalProps> = ({
         {/* Footer */}
         <div className="p-4 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/80 flex items-center justify-between">
           <div className="text-xs text-stone-500">
-            طراحی شده بر اساس الزامات استاندارد ISO 17025 و GLP برای برچسب‌گذاری محلول‌ها
+            طراحی شده بر اساس اصول برچسب‌گذاری داخلی آزمایشگاهی و GLP (فاقد تاییدیه اعتبارسنجی رسمی)
           </div>
 
           <div className="flex items-center gap-2">

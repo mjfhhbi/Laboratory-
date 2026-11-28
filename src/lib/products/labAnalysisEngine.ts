@@ -737,6 +737,6 @@ export function analyzeIntelligentLabTest(input: LabAnalysisInput): IntelligentL
     sourceStandards: Array.from(sourceStandardsMap.values()),
     rawInputDataPreserved: JSON.parse(JSON.stringify(input.measuredParameters)),
     integrityGuaranteeStatementFa:
-      'سیستم تحلیلی بر اساس استانداردهای ISO 17025 و GLP داده‌های اولیه ثبت‌شده توسط کاربر را بدون تغییر حفظ نموده و هیچ رقمی را بدون شواهد کافی مخدوش نمی‌سازد.'
+      'این ابزار تحلیل داخلی داده‌های اولیه ثبت‌شده توسط کاربر را بدون تغییر حفظ می‌کند، اما به‌تنهایی فاقد اعتبارسنجی رسمی آزمایشگاه همکار/ISO/IEC 17025 است.'
   };
 }

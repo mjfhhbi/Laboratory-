@@ -66,7 +66,7 @@ export const QualityControlProtocolView: React.FC<QualityControlProtocolViewProp
           </div>
         ) : (
           <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-850 border border-stone-200 dark:border-stone-800 text-xs text-stone-500">
-            کنترل کیفی اختصاصی ثبت نشده است. الزامات عمومی ISO/IEC 17025 رعایت گردد.
+            کنترل کیفی اختصاصی ثبت نشده است. اصول عمومی تضمین کیفیت آزمایشگاهی (GLP) رعایت گردد.
           </div>
         )}
       </div>
@@ -101,7 +101,7 @@ export const QualityControlProtocolView: React.FC<QualityControlProtocolViewProp
         <Info className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <strong className="text-stone-900 dark:text-stone-100 block">
-            الزامات تضمین کیفیت و صحه‌گذاری نتایج (ISO/IEC 17025 & GLP):
+            الزامات کنترل کیفیت و صحه‌گذاری داخلی روش (GLP & Method QC):
           </strong>
           <p className="text-stone-600 dark:text-stone-400 leading-relaxed text-[11px]">
             معیارهای پذیرش ذیل منحصراً بر اساس استاندارد مرجع ({standardNumber}) مستند شده‌اند. در مواردی که روش مرجع حد عددی تعیین نکرده، وضعیت با عبارت صریح «قابل ارزیابی نیست» مشخص شده و هیچ حد پذیرش ساختگی ایجاد نمی‌گردد.

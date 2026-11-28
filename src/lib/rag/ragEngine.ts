@@ -59,6 +59,11 @@ export async function runRagPipeline(
         id: chunk.sourceId,
         title: chunk.sourceTitle,
         standardNumber: chunk.standardNumber,
+        editionOrVersion: chunk.editionOrVersion,
+        standardStatus: chunk.standardStatus,
+        replacedByStandard: chunk.replacedByStandard,
+        evidenceLimitations: chunk.evidenceLimitations,
+        sectionHeading: chunk.sectionHeading,
         sourceType: chunk.sourceType,
         confidenceLevel: chunk.sourceConfidence,
         pageNumber: chunk.pageNumber,
@@ -75,6 +80,10 @@ export async function runRagPipeline(
       const dbSrc = await getUnifiedSourceById(id);
       if (dbSrc) {
         item.year = dbSrc.year;
+        item.editionOrVersion = item.editionOrVersion || dbSrc.editionOrVersion || dbSrc.year;
+        item.standardStatus = item.standardStatus || dbSrc.standardStatus;
+        item.replacedByStandard = item.replacedByStandard || dbSrc.replacedByStandard;
+        item.evidenceLimitations = item.evidenceLimitations || dbSrc.discrepanciesNotes || dbSrc.notes || dbSrc.scopeFa;
         item.authorOrOrganization = dbSrc.authorOrOrganization;
         item.hasPdf = dbSrc.hasPdf;
         item.pdfDocumentId = dbSrc.pdfDocumentId;
@@ -93,36 +102,36 @@ export async function runRagPipeline(
   const chunksContextText = rankedChunks
     .map(
       (c, idx) =>
-        `[مستند ${idx + 1}] منبع: «${c.sourceTitle}»${c.standardNumber ? ` | شماره استاندارد: ${c.standardNumber}` : ''}${c.pageNumber ? ` | صفحه: ${c.pageNumber}` : ''}${c.isOcr ? ' (استخراج از تصویر OCR)' : ''}\nمحتوای مستند:\n${c.text.slice(0, 1200)}`
+        `[مستند ${idx + 1}] منبع: «${c.sourceTitle}»${c.standardNumber ? ` | شماره استاندارد: ${c.standardNumber}` : ''}${c.editionOrVersion ? ` | ویرایش: ${c.editionOrVersion}` : ''}${c.standardStatus ? ` | وضعیت: ${c.standardStatus}` : ''}${c.replacedByStandard ? ` | جایگزین: ${c.replacedByStandard}` : ''}${c.sectionHeading ? ` | بند/بخش: ${c.sectionHeading}` : ''}${c.pageNumber ? ` | صفحه: ${c.pageNumber}` : ''}${c.evidenceLimitations ? ` | محدودیت کاربرد: ${c.evidenceLimitations}` : ''}${c.isOcr ? ' (استخراج از تصویر OCR)' : ''}\nمحتوای مستند:\n${c.text.slice(0, 1200)}`
     )
     .join('\n\n---\n\n');
 
   if (evidenceValidation.strategy === 'grounded_verified') {
     augmentedSystemInstruction = `[دستورالعمل حیاتی RAG - شواهد معتبر (Verified Grounded)]:
-شواهد رسمی و استاندارد ملی برای این استعلام با موفقیت در پایگاه دانش محلی بازیابی گردید.
+شواهد رسمی و استاندارد جاری برای این استعلام با موفقیت در پایگاه دانش محلی بازیابی گردید.
 ۱. پاسخ خود را اکیداً بر اساس شواهد مستند ذیل تنظیم نمایید.
-۲. شماره استاندارد دقیق (${rankedChunks[0]?.standardNumber || 'استاندارد مصوب'})، نام مأخذ و مشخصات فنی را به وضوح در متن اعلام کنید.
+۲. شماره استاندارد دقیق (${rankedChunks[0]?.standardNumber || 'استاندارد مصوب'})، ویرایش/سال، وضعیت سند، بند یا صفحه و محدودیت‌های دامنه کاربرد را به وضوح در متن اعلام کنید.
 ۳. در پایان پاسخ، فهرست مراجع مورد استفاده را مشخص نمایید.`;
 
-    groundingPromptAugmentation = `\n\n### شواهد رسمی و مستندات بازیابی‌شده از پایگاه دانش و PDF:\n${chunksContextText}\n\nلطفاً پاسخ تخصصی را مستند به این شواهد با ذکر شماره استاندارد و حدود مجاز قانونی تدوین فرمایید.`;
+    groundingPromptAugmentation = `\n\n### شواهد رسمی و مستندات بازیابی‌شده از پایگاه دانش و PDF:\n${chunksContextText}\n\nلطفاً پاسخ تخصصی را مستند به این شواهد با ذکر شماره استاندارد، ویرایش، بند/صفحه و حدود مجاز قانونی تدوین فرمایید.`;
   } else if (evidenceValidation.strategy === 'cautious_partial') {
     augmentedSystemInstruction = `[دستورالعمل حیاتی RAG - شواهد جزئی (Partial Evidence)]:
-شواهد موجود در پایگاه دانش بخشی از مفاهیم را پوشش می‌دهند اما استاندارد رسمی قطعی یا کلیه پارامترها موجود نیست.
-۱. صراحتاً در متن اعلام کنید که شواهد موجود جزئی است و فاکتورهای: (${evidenceValidation.missingFactors.join('، ')}) در دسترس نیست.
+شواهد موجود در پایگاه دانش بخشی از مفاهیم را پوشش می‌دهند اما استاندارد رسمی جاری یا کلیه پارامترها و محدودیت‌های ماتریس موجود نیست.
+۱. صراحتاً در متن اعلام کنید که شواهد موجود جزئی است و فاکتورهای: (${evidenceValidation.missingFactors.join('، ')}) در دسترس یا تأییدشده نیست.
 ۲. اطلاعات عمومی را توضیح دهید، اما از کاربر بخواهید اطلاعات تکمیلی (نوع محصول، شرایط آزمون، یا استاندارد مد نظر) را ارائه دهد.
-۳. هرگز ادعایی را به عنوان حد مجاز قطعی بدون ذکر منبع ارائه نکنید.`;
+۳. هرگز ادعایی را به عنوان حد مجاز قطعی بدون ذکر منبع جاری ارائه نکنید.`;
 
-    groundingPromptAugmentation = `\n\n### شواهد جزئی بازیابی‌شده از پایگاه:\n${chunksContextText}\n\n⚠️ توجه: شواهد فوق کامل نیست. ضمن پاسخگویی به بخش‌های پشتیبانی‌شده، کمبود فاکتورها را تصریح کرده و اطلاعات تکمیلی از کاربر درخواست نمایید.`;
+    groundingPromptAugmentation = `\n\n### شواهد جزئی بازیابی‌شده از پایگاه:\n${chunksContextText}\n\n⚠️ توجه: شواهد فوق کامل نیست. ضمن پاسخگویی به بخش‌های پشتیبانی‌شده، کمبود فاکتورها و محدودیت‌های نسخه/دامنه را تصریح کرده و اطلاعات تکمیلی از کاربر درخواست نمایید.`;
   } else {
     // unverified_warning
-    augmentedSystemInstruction = `[دستورالعمل حیاتی RAG - کمبود منبع قطعی (Insufficient Evidence / Unverified)]:
-برای این پرسش، هیچ استاندارد ملی یا مرجع معتبری در پایگاه دانش یافت نشد.
-۱. حتماً در ابتدای پاسخ خود این هشدار را صریحاً درج کنید:
-> ⚠️ **اعلام کمبود منبع رسمی:** برای این پرسش، استاندارد اختصاصی یا مرجع قطعی در پایگاه دانش موجود نیست.
-۲. پاسخ را بر اساس مبانی عمومی علوم صنایع غذایی به صورت شفاف با برچسب **[UNVERIFIED - بدون استناد قطعی]** بیان کنید.
-۳. از کاربر تقاضا کنید در صورت در اختیار داشتن فایل استاندارد یا اطلاعات دقیق‌تر محصول، آن را در بخش منابع یا آزمایشگاه ثبت نماید.`;
+    augmentedSystemInstruction = `[دستورالعمل حیاتی RAG - عدم کفایت شواهد / امتناع از تأیید قطعی (Insufficient Evidence / Unverified)]:
+برای این پرسش، هیچ استاندارد جاری و معتبر در پایگاه دانش یافت نشد یا منابع بازیابی‌شده ابطال‌شده/تاییدنشده هستند.
+۱. حتماً در ابتدای پاسخ خود این هشدار و امتناع از تأیید را صریحاً درج کنید:
+> ⚠️ **اعلام کمبود منبع رسمی (عدم امکان تأیید قطعی):** برای این پرسش، استاندارد جاری و مستند در پایگاه دانش موجود نیست.
+۲. از ارائه حد مجاز قطعی یا تأییدیه آزمایشگاهی خودداری کنید و هر توضیح عمومی را با برچسب **[UNVERIFIED - بدون استناد قطعی]** بیان کنید.
+۳. از کاربر تقاضا کنید در صورت در اختیار داشتن فایل استاندارد جاری یا اطلاعات دقیق‌تر محصول، آن را در بخش منابع یا آزمایشگاه ثبت نماید.`;
 
-    groundingPromptAugmentation = `\n\n⚠️ هشدار RAG: شواهد مستند برای این سوال در پایگاه دانش یافت نشد.\nپاسخ باید با اعلام کمبود منبع قطعی، درخواست اطلاعات بیشتر، و برچسب [UNVERIFIED] تدوین گردد.`;
+    groundingPromptAugmentation = `\n\n⚠️ هشدار RAG: شواهد مستند و جاری برای این سوال در پایگاه دانش یافت نشد.\nپاسخ باید با اعلام کمبود منبع قطعی، امتناع از تأیید رسمی، درخواست اطلاعات بیشتر، و برچسب [UNVERIFIED] تدوین گردد.`;
   }
 
   const executionTimeMs = Date.now() - startTime;
@@ -136,6 +145,11 @@ export async function runRagPipeline(
       id: c.id,
       title: c.sourceTitle,
       standardNumber: c.standardNumber,
+      editionOrVersion: c.editionOrVersion,
+      standardStatus: c.standardStatus,
+      replacedByStandard: c.replacedByStandard,
+      evidenceLimitations: c.evidenceLimitations,
+      sectionHeading: c.sectionHeading,
       pageNumber: c.pageNumber,
       score: c.finalRankScore,
       type: c.sourceType

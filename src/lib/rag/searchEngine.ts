@@ -221,12 +221,23 @@ export async function searchAndRankRagChunks(
         continue;
       }
 
+      let pdfConfidence: ScientificConfidenceLevel = parentSource?.confidenceLevel || (chunk.isVerified ? 'source_backed' : 'unverified');
+      if (parentSource?.standardStatus === 'Unverified' || parentSource?.standardStatus === 'Withdrawn') {
+        pdfConfidence = 'unverified';
+      } else if (parentSource?.standardStatus === 'Superseded' || parentSource?.standardStatus === 'Under Review') {
+        pdfConfidence = 'partially_supported';
+      }
+
       rawCandidates.push({
         id: chunk.id,
         sourceId: chunk.sourceId,
         sourceTitle: chunk.sourceTitle || pdf.meta.title || pdf.fileName,
         sourceType: srcType,
         standardNumber: stdNum || chunk.standardNumber,
+        editionOrVersion: parentSource?.editionOrVersion || parentSource?.year || pdf.meta.creationDate?.slice(0, 4),
+        standardStatus: parentSource?.standardStatus,
+        replacedByStandard: parentSource?.replacedByStandard,
+        evidenceLimitations: parentSource?.discrepanciesNotes || parentSource?.notes || parentSource?.scopeFa,
         pageNumber: chunk.pageNumber,
         sectionHeading: chunk.sectionHeading,
         text: chunk.text,
@@ -237,8 +248,8 @@ export async function searchAndRankRagChunks(
         priorityMultiplier: 1,
         finalRankScore: 0,
         isOcr: chunk.isOcr,
-        isVerified: chunk.isVerified,
-        sourceConfidence: parentSource?.confidenceLevel || (chunk.isVerified ? 'source_backed' : 'unverified'),
+        isVerified: chunk.isVerified && (!parentSource || (parentSource.standardStatus !== 'Withdrawn' && parentSource.standardStatus !== 'Unverified')),
+        sourceConfidence: pdfConfidence,
         tags: chunk.tags || parentSource?.tags || []
       });
     }
@@ -251,11 +262,26 @@ export async function searchAndRankRagChunks(
     const srcType: ScientificSourceType = (parentSource?.sourceType as ScientificSourceType) || 'inso_standard';
 
     let confidence: ScientificConfidenceLevel = 'unverified';
-    if (record.verificationStatus === 'official_regulatory' || record.verificationStatus === 'verified_with_source') {
+    if (parentSource) {
+      if (parentSource.standardStatus === 'Unverified' || parentSource.standardStatus === 'Withdrawn') {
+        confidence = 'unverified';
+      } else if (parentSource.standardStatus === 'Superseded' || parentSource.standardStatus === 'Under Review') {
+        confidence = 'partially_supported';
+      } else {
+        confidence = parentSource.confidenceLevel;
+      }
+    } else if (record.verificationStatus === 'official_regulatory') {
       confidence = 'verified';
+    } else if (record.verificationStatus === 'verified_with_source') {
+      confidence = 'source_backed';
     } else {
       confidence = 'unverified';
     }
+
+    const isRecordVerified =
+      confidence !== 'unverified' &&
+      record.verificationStatus !== 'unverified_pending_review' &&
+      (!parentSource || (parentSource.standardStatus !== 'Unverified' && parentSource.standardStatus !== 'Withdrawn'));
 
     const fullContent = [
       record.title,
@@ -271,8 +297,12 @@ export async function searchAndRankRagChunks(
       sourceTitle: parentSource?.title || record.title,
       sourceType: srcType,
       standardNumber: parentSource?.standardNumber || record.codeOrIdentifier,
+      editionOrVersion: parentSource?.editionOrVersion || parentSource?.year,
+      standardStatus: parentSource?.standardStatus,
+      replacedByStandard: parentSource?.replacedByStandard,
+      evidenceLimitations: parentSource?.discrepanciesNotes || parentSource?.notes || parentSource?.scopeFa,
       pageNumber: firstSource?.pageNumber ? parseInt(firstSource.pageNumber, 10) || undefined : undefined,
-      sectionHeading: `رکورد پایگاه دانش: ${record.title}`,
+      sectionHeading: firstSource?.sectionOrChapter || `رکورد پایگاه دانش: ${record.title}`,
       text: fullContent,
       characterCount: fullContent.length,
       keywordScore: 0,
@@ -281,7 +311,7 @@ export async function searchAndRankRagChunks(
       priorityMultiplier: 1,
       finalRankScore: 0,
       isOcr: false,
-      isVerified: true,
+      isVerified: isRecordVerified,
       sourceConfidence: confidence,
       tags: record.tags
     });
@@ -298,13 +328,18 @@ export async function searchAndRankRagChunks(
       }
     }
 
-    // Filter by Min Confidence
+    // Filter by Min Confidence (ordered rank: verified(3) > source_backed(2) > partially_supported(1) > unverified(0))
     if (config.filters.minConfidence && config.filters.minConfidence !== 'all') {
-      if (item.sourceConfidence !== config.filters.minConfidence) {
-        // Let verified pass always
-        if (config.filters.minConfidence === 'source_backed' && item.sourceConfidence === 'unverified') {
-          continue;
-        }
+      const rank: Record<ScientificConfidenceLevel, number> = {
+        verified: 3,
+        source_backed: 2,
+        partially_supported: 1,
+        unverified: 0
+      };
+      const requiredRank = rank[config.filters.minConfidence] ?? 0;
+      const itemRank = rank[item.sourceConfidence] ?? 0;
+      if (itemRank < requiredRank) {
+        continue;
       }
     }
 
@@ -361,19 +396,33 @@ export async function searchAndRankRagChunks(
 
     const isVersionAware = config.filters.enableVersionAwareness ?? true;
 
-    if (isVersionAware && item.standardNumber) {
-      const normStdNum = normalizePersianText(item.standardNumber);
-      const stdRecord = stdMap.get(normStdNum);
-      if (stdRecord) {
-        if (stdRecord.status === 'obsolete') {
-          versionMultiplier = 0.5; // Down-rank obsolete version
-          const repl = stdRecord.supersededBy?.standardNumber ? ` و با استاندارد ${stdRecord.supersededBy.standardNumber} جایگزین گردیده است.` : '.';
-          versionNotice = `هشدار نسخه: استاندارد ${stdRecord.standardNumber} منسوخ شده است${repl}`;
-        } else if (stdRecord.status === 'superseded') {
-          versionMultiplier = 0.6;
-          versionNotice = `استاندارد ${stdRecord.standardNumber} جایگزین‌شده است (جایگزین: ${stdRecord.supersededBy?.standardNumber || 'نامشخص'}).`;
-        } else if (stdRecord.status === 'valid') {
-          versionMultiplier = 1.2; // Boost current valid national standard
+    if (isVersionAware) {
+      const parentSource = sourceMap.get(item.sourceId);
+      if (parentSource?.standardStatus === 'Withdrawn') {
+        versionMultiplier = 0.45;
+        versionNotice = `هشدار وضعیت سند: منبع ${parentSource.standardNumber || parentSource.title} ابطال/منسوخ شده است${parentSource.replacedByStandard ? ` (جایگزین: ${parentSource.replacedByStandard})` : ''}.`;
+      } else if (parentSource?.standardStatus === 'Superseded') {
+        versionMultiplier = 0.55;
+        versionNotice = `استاندارد ${parentSource.standardNumber || parentSource.title} جایگزین‌شده است${parentSource.replacedByStandard ? ` (جایگزین: ${parentSource.replacedByStandard})` : ''}.`;
+      } else if (parentSource?.standardStatus === 'Unverified' || parentSource?.standardStatus === 'Under Review') {
+        versionMultiplier = 0.65;
+        versionNotice = `مرجع ${parentSource.standardNumber || parentSource.title} در وضعیت «${parentSource.standardStatus}» بوده و نیازمند بررسی سند اصلی توسط کارشناس است.`;
+      }
+
+      if (!versionNotice && item.standardNumber) {
+        const normStdNum = normalizePersianText(item.standardNumber);
+        const stdRecord = stdMap.get(normStdNum);
+        if (stdRecord) {
+          if (stdRecord.status === 'obsolete') {
+            versionMultiplier = 0.5; // Down-rank obsolete version
+            const repl = stdRecord.supersededBy?.standardNumber ? ` و با استاندارد ${stdRecord.supersededBy.standardNumber} جایگزین گردیده است.` : '.';
+            versionNotice = `هشدار نسخه: استاندارد ${stdRecord.standardNumber} منسوخ شده است${repl}`;
+          } else if (stdRecord.status === 'superseded') {
+            versionMultiplier = 0.6;
+            versionNotice = `استاندارد ${stdRecord.standardNumber} جایگزین‌شده است (جایگزین: ${stdRecord.supersededBy?.standardNumber || 'نامشخص'}).`;
+          } else if (stdRecord.status === 'valid') {
+            versionMultiplier = 1.2; // Boost current valid national standard
+          }
         }
       }
     }

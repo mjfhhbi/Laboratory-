@@ -263,7 +263,7 @@ export const QualityControlPage: React.FC = () => {
 
   const openExportForBatch = (b?: QCProductionBatch) => {
     if (!b) {
-      appAlert('ابتدا حداقل یک بچ تولیدی برای صدور گواهی آنالیز (CoA) ثبت کنید.', 'warning');
+      appAlert('ابتدا حداقل یک بچ تولیدی برای تهیه پیش‌نویس گواهی آنالیز داخلی (CoA Draft) ثبت کنید.', 'warning');
       return;
     }
     setSelectedBatchForExport(b);
@@ -367,7 +367,7 @@ export const QualityControlPage: React.FC = () => {
                 className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-xs"
               >
                 <Download className="w-4 h-4 text-emerald-400" />
-                <span>صدور گواهی آنالیز (CoA Export)</span>
+                <span>پیش‌نویس گواهی آنالیز داخلی (CoA Draft)</span>
               </button>
             </div>
           </div>

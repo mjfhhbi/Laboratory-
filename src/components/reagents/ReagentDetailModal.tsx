@@ -68,7 +68,12 @@ export const ReagentDetailModal: React.FC<ReagentDetailModalProps> = ({
               {reagent.isBenchmark && (
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  ماده مرجع تأییدشده
+                  ماده مرجع آموزشی
+                </span>
+              )}
+              {reagent.isDemoInventory && (
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                  موجودی نمونه آموزشی (DEMO)
                 </span>
               )}
             </div>
@@ -468,21 +473,42 @@ export const ReagentDetailModal: React.FC<ReagentDetailModalProps> = ({
                   )}
                 </div>
               </div>
+
+              {/* Waste Disposal */}
+              {reagent.safetyNotes.wasteDisposal && (
+                <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs">
+                  <h5 className="font-bold text-amber-900 dark:text-amber-200 mb-1">مدیریت و دفع پسماند شیمیایی (Waste Disposal):</h5>
+                  <p className="text-amber-950 dark:text-amber-100 leading-relaxed">{reagent.safetyNotes.wasteDisposal}</p>
+                </div>
+              )}
             </div>
           )}
 
           {/* TAB 4: SDS Reference */}
           {activeTab === 'sds_reference' && (
             <div className="space-y-4 text-xs">
+              {!reagent.sdsReference.verified && (
+                <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>توجه ایمنی:</strong> داده‌های این بخش خلاصه آموزشی ساختاریافته هستند و جایگزین برگه رسمی اطلاعات ایمنی (SDS) سازنده روی ظرف معرف در آزمایشگاه نمی‌شوند. پیش از کار عملی حتماً با SDS رسمی همان سری ساخت مطابقت دهید.
+                  </span>
+                </div>
+              )}
+
               <div className="p-5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/80">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <h4 className="font-bold text-indigo-900 dark:text-indigo-200 text-sm flex items-center gap-2">
                     <FileText className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                     <span>برگه اطلاعات ایمنی مواد شیمیایی (Safety Data Sheet Reference)</span>
                   </h4>
-                  {reagent.sdsReference.verified && (
+                  {reagent.sdsReference.verified ? (
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                      منبع معتبر و تأییدشده
+                      تأییدشده با سند SDS پیوست
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                      خلاصه آموزشی / نیازمند تطبیق با SDS سازنده
                     </span>
                   )}
                 </div>
@@ -512,9 +538,9 @@ export const ReagentDetailModal: React.FC<ReagentDetailModalProps> = ({
               <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-800/40 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400 leading-relaxed">
                 <div className="font-bold text-stone-800 dark:text-stone-200 mb-1 flex items-center gap-1.5">
                   <Info className="w-4 h-4 text-emerald-600" />
-                  <span>تعهد رعایت ایمنی و ارجاع استاندارد</span>
+                  <span>الزام تطبیق ایمنی پیش از اجرا</span>
                 </div>
-                مطابق قوانین ایمنی آزمایشگاهی سامانه، اطلاعات خطرناک به صورت حدسی یا تخمینی ارائه نشده و مستقیماً از دیتابیس‌های بین‌المللی (PubChem، مرک KGaA و استانداردهای ISIRI/INSO) استخراج گردیده‌اند.
+                شناسه‌ها و خطرات ارائه‌شده با استناد به نامه‌های مرجع (PubChem، مرک و نظام GHS) تدوین شده‌اند، اما به دلیل نبود فایل PDF اصلی برگه SDS هر بچ در حافظه برنامه، مسئولیت تطبیق نهایی تجهیزات حفاظت فردی، کمک‌های اولیه و دفع پسماند با SDS رسمی تولیدکننده و دستورالعمل HSE آزمایشگاه بر عهده کارشناس است.
               </div>
             </div>
           )}

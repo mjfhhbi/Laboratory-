@@ -128,6 +128,9 @@ export const PROBLEM_PLANK_FREEZING: MscEngineeringProblem = {
     }
 
     const deltaT = Tf - Ta; // In Kelvin or Celsius (positive driving force)
+    if (deltaT <= 0) {
+      throw new Error('نقطه انجماد اولیه محصول (Tf) باید بالاتر از دمای هوای فریزر (Ta) باشد تا انجماد رخ دهد.');
+    }
     const convectiveTerm = (P * a) / h;
     const conductiveTerm = (R * a * a) / kf;
     const sumResistance = convectiveTerm + conductiveTerm;
@@ -197,16 +200,15 @@ export const PROBLEM_PLANK_FREEZING: MscEngineeringProblem = {
       sympyPythonCode: `import sympy as sp
 
 # Analytical Plank Equation Calculation
-a, h, kf, rho_f, dHf, Ta, Tf = sp.symbols('a h kf rho_f dHf Ta Tf', positive=True)
-P, R = 0.5, 0.125 # Slab
+a, h, kf, rho_f, dHf = sp.symbols('a h kf rho_f dHf', positive=True)
+Ta, Tf = sp.symbols('Ta Tf', real=True)
+P, R = ${P}, ${R}
 
 tf_sec = (rho_f * dHf) / (Tf - Ta) * ((P * a) / h + (R * a**2) / kf)
-tf_val = tf_sec.subs({
+tf_numeric = float(tf_sec.subs({
     a: ${a}, h: ${h}, kf: ${kf}, rho_f: ${rho_f},
-    dHf: ${dHf_J}, Ta: ${Math.abs(Ta)}, Tf: ${Math.abs(Tf)} # using delta T = ${deltaT}
-})
-# Delta T explicit
-tf_numeric = float((rho_f.subs(rho_f, ${rho_f}) * ${dHf_J}) / ${deltaT} * ((P * ${a}) / ${h} + (R * ${a}**2) / ${kf}))
+    dHf: ${dHf_J}, Ta: ${Ta}, Tf: ${Tf}
+}))
 print(f"Freezing Time: {tf_numeric / 3600.0:.2f} hours")`
     };
   },

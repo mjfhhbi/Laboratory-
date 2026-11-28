@@ -174,6 +174,9 @@ export interface VerifiedAcceptanceLimit {
     year: string;
     titleFa: string;
   };
+  verificationStatus?: 'verified_official' | 'unverified_clause' | 'requires_expert_review';
+  verificationNoteFa?: string;
+  isDemoSpcBaseline?: boolean;
   historicalMean: number;
   historicalSD: number;
   warningLimitUpper?: number;
@@ -194,6 +197,7 @@ export interface EquipmentCalibrationRecord {
   nextCalibrationDueDate: string;
   calibrationCertificateNo: string;
   calibrationProvider: string;
+  isDemoData?: boolean;
 }
 
 export interface ReagentLotRecord {
@@ -207,6 +211,7 @@ export interface ReagentLotRecord {
   isExpired: boolean;
   preparationOrStandardizationDate?: string;
   standardizedFactorOrTiter?: number;
+  isDemoData?: boolean;
 }
 
 export interface OperatorRecord {
@@ -215,6 +220,7 @@ export interface OperatorRecord {
   fullNameEn: string;
   qualificationFa: string;
   role: 'chemist' | 'microbiologist' | 'qc_supervisor' | 'qa_manager' | 'technician';
+  isDemoData?: boolean;
 }
 
 export interface QCProductionBatch {
@@ -227,6 +233,7 @@ export interface QCProductionBatch {
   productionLine: string;
   shift: 'morning' | 'evening' | 'night';
   status: 'in_quarantine' | 'released' | 'rejected' | 'rework';
+  isDemoData?: boolean;
   qaReleaseSignoff?: {
     qaManagerName: string;
     decisionDate: string;
@@ -250,6 +257,7 @@ export interface QCSample {
   storageConditionFa: string;
   sampleState: 'fresh' | 'under_analysis' | 'approved' | 'rejected' | 'retained' | 'quarantined';
   retainedSampleLocation?: string;
+  isDemoData?: boolean;
 }
 
 export interface TestReplicate {
@@ -311,6 +319,7 @@ export interface QCTestResult {
     status: 'approved' | 'rejected' | 'pending';
     commentsFa?: string;
   };
+  isDemoData?: boolean;
 }
 
 export interface QCTrendPoint {
@@ -328,6 +337,7 @@ export interface QCTrendPoint {
   status: ComplianceStatus;
   operator: string;
   equipment: string;
+  isDemoData?: boolean;
 }
 
 export interface QCDeviation {
@@ -351,6 +361,7 @@ export interface QCDeviation {
   reportedBy: string;
   status: 'open' | 'investigating' | 'capa_assigned' | 'closed';
   capaId?: string;
+  isDemoData?: boolean;
 }
 
 export interface QCCAPAAction {
@@ -371,4 +382,5 @@ export interface QCCAPAAction {
     evidenceNotesFa: string;
   };
   status: 'draft' | 'pending_review' | 'in_progress' | 'completed' | 'verified_closed';
+  isDemoData?: boolean;
 }

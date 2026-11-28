@@ -579,7 +579,7 @@ export const EquipmentPage: React.FC = () => {
             <div>
               <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                <span>ماتریس پایش و انطباق کالیبراسیون تجهیزات (ISO 17025)</span>
+                <span>ماتریس پایش داخلی کالیبراسیون تجهیزات (GLP / پیش‌نویس مرجع)</span>
               </h3>
               <p className="text-xs text-stone-500 mt-1">
                 برنامه زمان‌بندی کالیبراسیون دوره‌ای، آزمون‌های صحت روزانه و کنترل وضعیت انقضای گواهینامه‌ها

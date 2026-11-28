@@ -102,13 +102,27 @@ export const LabCalculationReviewCard: React.FC<LabCalculationReviewCardProps> =
           <div className="flex items-center gap-2 self-start sm:self-center">
             <span
               className={`text-xs px-2.5 py-1 rounded-lg font-bold flex items-center gap-1.5 ${
-                conformance.isCompliant
+                conformance.verdict === 'compliant'
                   ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
-                  : 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
+                  : conformance.verdict === 'non_compliant'
+                  ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
+                  : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
               }`}
             >
-              {conformance.isCompliant ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
-              <span>{conformance.isCompliant ? 'منطبق با استاندارد مرجع' : 'نیازمند بررسی / عدم انطباق'}</span>
+              {conformance.verdict === 'compliant' ? (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              ) : conformance.verdict === 'non_compliant' ? (
+                <XCircle className="w-3.5 h-3.5" />
+              ) : (
+                <AlertTriangle className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {conformance.verdict === 'compliant'
+                  ? 'منطبق با استاندارد مرجع'
+                  : conformance.verdict === 'non_compliant'
+                  ? 'عدم انطباق (Fail)'
+                  : 'قابل ارزیابی قطعی نیست / نیازمند بررسی'}
+              </span>
             </span>
           </div>
         </div>
@@ -173,20 +187,34 @@ export const LabCalculationReviewCard: React.FC<LabCalculationReviewCardProps> =
                 <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
                   {repeatability.relativeStandardDeviationPercent !== undefined
                     ? `${repeatability.relativeStandardDeviationPercent.toFixed(2)}%`
-                    : 'در حد مجاز'}
+                    : 'ارزیابی‌نشده'}
                 </div>
                 <span className="text-[11px] text-stone-400 block">
-                  حد مجاز تکرارپذیری: کمتر از ۲.۵٪
+                  {repeatability.expandedUncertainty !== undefined
+                    ? `عدم قطعیت گسترده: U = ±${repeatability.expandedUncertainty} (k=2)`
+                    : 'حد مجاز تکرارپذیری وابسته به روش استاندارد'}
                 </span>
               </div>
 
               <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-850 border border-stone-200 dark:border-stone-800 text-center space-y-1">
                 <span className="text-xs text-stone-500 block">نتیجه نهایی انطباق قانونی:</span>
-                <div className="text-lg font-bold text-emerald-700 dark:text-emerald-300 mt-1">
-                  {conformance.isCompliant ? 'قابل قبول (Pass)' : 'مردود / مشروط'}
+                <div
+                  className={`text-lg font-bold mt-1 ${
+                    conformance.verdict === 'compliant'
+                      ? 'text-emerald-700 dark:text-emerald-300'
+                      : conformance.verdict === 'non_compliant'
+                      ? 'text-rose-700 dark:text-rose-300'
+                      : 'text-amber-700 dark:text-amber-300'
+                  }`}
+                >
+                  {conformance.verdict === 'compliant'
+                    ? 'منطبق (Pass)'
+                    : conformance.verdict === 'non_compliant'
+                    ? 'عدم انطباق (Fail)'
+                    : 'قابل ارزیابی قطعی نیست / نیازمند بررسی'}
                 </div>
                 <span className="text-[11px] text-stone-500 block">
-                  مبنا: {session.standardNumber || 'استاندارد ملی'}
+                  مبنا: {session.standardNumber || 'استاندارد ثبت‌نشده'}
                 </span>
               </div>
             </div>

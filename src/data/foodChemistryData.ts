@@ -116,9 +116,9 @@ export const MAJOR_FOOD_COMPONENTS_DATA: MajorFoodComponentProfile[] = [
     caloricValueKcalPerGram: 9.0,
     standardAnalyticalMethods: [
       { methodNameFa: 'استخراج مداوم با سوکسله (Soxhlet Extraction)', standardCode: 'AOAC 920.39 / INSO 3001', speedVsAccuracy: 'روش مرجع استاندارد برای نمونه‌های خشک' },
-      { methodNameFa: 'بوتیرومتری ژربر برای شیر و لبنیات (Gerber)', standardCode: 'ISO 2446 / INSO 366', speedVsAccuracy: 'روش سریع و دقیق با اسید سولفوریک و ایزوآمیل الکل' },
+      { methodNameFa: 'بوتیرومتری ژربر برای شیر خام و پاستوریزه غیرهموژنیزه (Gerber)', standardCode: 'ISO 19662:2018 (جایگزین ISO 2446) / INSO 366', speedVsAccuracy: 'روش سریع مختص شیر غیرهموژنیزه؛ در شیر هموژنیزه و UHT کاربرد ندارد و روش مرجع ISO 23318:2022 الزامی است' },
       { methodNameFa: 'روش هیدرولیز اسیدی وایبول-اشتولت (Weibull-Stoldt)', standardCode: 'ISO 1443 / AOAC 922.06', speedVsAccuracy: 'آزادسازی چربی‌های پیوندی در نان، گوشت و سس‌ها' },
-      { methodNameFa: 'روش رز-گاتلیب و موجونیر (Rose-Gottlieb)', standardCode: 'AOAC 905.02 / ISO 1211', speedVsAccuracy: 'مرجع لبنیات با دی‌اتیل اتر و آمونیاک' }
+      { methodNameFa: 'روش وزنی رز-گوتلیب (Gravimetric Reference)', standardCode: 'ISO 23318:2022 (IDF 249:2022؛ جایگزین ISO 1211:2010 منسوخ) / AOAC 905.02', speedVsAccuracy: 'مرجع داوری لبنیات، شیر هموژنیزه و UHT با دی‌اتیل اتر و آمونیاک' }
     ],
     typicalRangesInFoods: [
       { foodCategory: 'روغن‌های مایع نباتی و کره', typicalRange: '۸۰٪ الی ۱۰۰٪' },

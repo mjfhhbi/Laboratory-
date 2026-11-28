@@ -282,14 +282,14 @@ export const LabTroubleshootingWizard: React.FC<Props> = ({ onSessionSaved, init
               </h2>
             </div>
             <p className="text-xs text-stone-300 max-w-3xl leading-relaxed">
-              ریشه‌یابی مبتنی بر استانداردهای مرجع (ISO 17025, AOAC, INSO)، تحلیل ناهنجاری‌های عددی و صدور اقدام اصلاحی و پیشگیرانه (CAPA).
+              ریشه‌یابی مبتنی بر منابع آزمایشگاهی (AOAC، INSO و اصول مدیریت عدم انطباق)، تحلیل ناهنجاری‌های عددی و ثبت اقدام اصلاحی داخلی (CAPA Draft).
             </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <div className="bg-stone-800/80 border border-stone-700/80 px-3 py-2 rounded-xl text-left font-mono text-xs">
-              <div className="text-[10px] text-stone-400 uppercase font-sans">تطابق با استاندارد</div>
-              <div className="text-emerald-400 font-bold">ISO 17025 Cl. 7.10</div>
+              <div className="text-[10px] text-stone-400 uppercase font-sans">ماهیت خروجی</div>
+              <div className="text-amber-300 font-bold">Internal NCR Draft (Non-Accredited)</div>
             </div>
           </div>
         </div>
@@ -747,7 +747,7 @@ export const LabTroubleshootingWizard: React.FC<Props> = ({ onSessionSaved, init
           <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-4 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                مستندسازی و صدور برگه عدم انطباق (ISO 17025)
+                مستندسازی و ثبت پیش‌نویس گزارش داخلی عدم انطباق (Internal NCR Draft)
               </span>
               {capaSavedSuccess && (
                 <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">

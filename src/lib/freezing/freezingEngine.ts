@@ -211,16 +211,23 @@ export function computeFreezingAndThawing(inputs: FreezingProcessInputs): Freezi
 
   // ==========================================
   // 4. Pham's Standard Model (1986, ASHRAE standard)
-  // Mean freezing temperature Tm:
+  // Uses characteristic half-dimension dc = a/2, shape factor Ef (= 0.5/P),
+  // mean freezing temperature Tm, Bi_pham = h*dc/kf, deltaT1, deltaT2
   // ==========================================
-  const Tm = 1.8 + 0.263 * Tc + 0.105 * Ta;
-  const deltaH1 = rhoU * (cpu * 1000) * (Ti - Tif); // J/m3
-  const deltaH2 = rhoF * (deltaH * 1000) + rhoF * (cpf * 1000) * (Tif - Tc); // J/m3
-  
-  // Pham time:
-  const phamTimeSeconds = 
-    (Lc / (h * (Tm - Ta))) * 
-    (deltaH1 * (1.0 + Bi_u / 2.0) + deltaH2 * (1.0 + Bi_f / 2.0));
+  const dcPham = a / 2.0;
+  const EfPham = P > 0 ? 0.5 / P : 1.0; // 1: slab, 2: cylinder, 3: sphere, (1+1/b1+1/b2): brick
+  const Bi_pham = (h * dcPham) / kf;
+  const TmRaw = 1.8 + 0.263 * Tc + 0.105 * Ta;
+  const Tm = Math.min(Tif - 0.1, TmRaw);
+  const deltaH1 = rhoU * (cpu * 1000) * Math.max(0, Ti - Tm); // J/m3
+  const deltaH2 = rhoF * ((deltaH * 1000) + (cpf * 1000) * Math.max(0, Tm - Tc)); // J/m3
+  const deltaT1 = Math.max(0.5, 0.5 * (Ti + Tm) - Ta);
+  const deltaT2 = Math.max(0.5, Tm - Ta);
+
+  const phamTimeSeconds =
+    (dcPham / (EfPham * h)) *
+    ((deltaH1 / deltaT1) + (deltaH2 / deltaT2)) *
+    (1.0 + Bi_pham / 2.0);
   const phamFreezingTimeMinutes = Math.max(0.1, phamTimeSeconds / 60.0);
 
   // Adopt Cleland-Earle as main total freezing time (or weighted average with Pham)

@@ -247,7 +247,6 @@ export const LabSessionsList: React.FC<LabSessionsListProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredSessions.map((s) => {
             const isRunning = s.status === 'running' || s.status === 'paused';
-            const isCompliant = s.standardConformance?.isCompliant;
             const isMock = !!(s.isDemoOrTest || s.testTag === 'TEST-MOCK' || s.id.startsWith('test_mock_'));
 
             return (
@@ -319,17 +318,25 @@ export const LabSessionsList: React.FC<LabSessionsListProps> = ({
                   {/* Conformance tag if evaluated */}
                   {s.standardConformance && s.standardConformance.verdict !== 'not_evaluated' && (
                     <div className={`p-2 rounded-lg text-xs mb-3 flex items-center justify-between border ${
-                      isCompliant
+                      s.standardConformance.verdict === 'compliant'
                         ? 'bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800'
-                        : 'bg-rose-50/70 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-200 dark:border-rose-800'
+                        : s.standardConformance.verdict === 'non_compliant'
+                        ? 'bg-rose-50/70 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-200 dark:border-rose-800'
+                        : 'bg-amber-50/70 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800'
                     }`}>
                       <span className="flex items-center gap-1.5 font-medium text-[11px]">
-                        {isCompliant ? (
+                        {s.standardConformance.verdict === 'compliant' ? (
                           <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                        ) : (
+                        ) : s.standardConformance.verdict === 'non_compliant' ? (
                           <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
+                        ) : (
+                          <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
                         )}
-                        {isCompliant ? 'منطبق با استاندارد' : 'عدم انطباق با حدود استاندارد'}
+                        {s.standardConformance.verdict === 'compliant'
+                          ? 'منطبق با استاندارد'
+                          : s.standardConformance.verdict === 'non_compliant'
+                          ? 'عدم انطباق با حدود استاندارد'
+                          : 'قابل ارزیابی قطعی نیست'}
                       </span>
                       {s.repeatabilityAnalysis?.relativeStandardDeviationPercent !== undefined && (
                         <span className="font-mono text-[10px]">

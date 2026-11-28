@@ -510,13 +510,13 @@ export const FOOD_CALCULATORS_CONFIG: Record<string, FormulaConfigMetadata> = {
     nameFa: 'درصد رطوبت بر پایه تر (روش آون الکتریکی)',
     nameEn: 'Moisture Content (Oven Drying Method)',
     category: 'proximate_analysis',
-    standardReference: 'استاندارد ملی ایران ۲۴۰۶ و ۵۶۲۴ / AOAC 925.10 / ISO 712',
+    standardReference: 'استاندارد ملی ایران ۲۴۰۶ و ۵۶۲۴ / AOAC 925.10 / ISO 712-1:2024 (غلات)',
     standardReferenceDocId: 'INSO-2406',
     expressionLatex: '\\% \\text{Moisture} = \\frac{M_1 - M_2}{M_1 - M_0} \\times 100',
     expressionDisplay: 'درصد رطوبت = ((وزن قبل از آون - وزن بعد از آون) / (وزن قبل از آون - وزن ظرف خالی)) × ۱۰۰',
     outputUnit: '%',
     defaultDecimals: 2,
-    scientificNotesFa: 'نمونه در دمای ۱۰۵-۱۰۲ درجه سلسیوس در آون تا رسیدن به وزن ثابت خشک می‌شود. اختلاف وزن قبل و بعد حرارت‌دهی معرف میزان رطوبت است.',
+    scientificNotesFa: 'دمای خشک‌کردن وابسته به ماتریس است: لبنیات در ۱۰۲±۲°C (ISO 6731) و غلات/آرد در ۱۳۰–۱۳۳°C (ISO 712-1:2024 جایگزین ISO 712:2009). اختلاف وزن قبل و بعد حرارت‌دهی معرف میزان رطوبت است.',
     variables: [
       {
         id: 'm0',

@@ -76,7 +76,7 @@ export const LabReagentsCheckCard: React.FC<LabReagentsCheckCardProps> = ({
         <div className="p-4 rounded-xl bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-900/60 text-xs space-y-1.5 text-cyan-950 dark:text-cyan-200">
           <div className="font-bold flex items-center gap-2">
             <Info className="w-4 h-4 text-cyan-600 shrink-0" />
-            <span>دستورالعمل کنترل کیفی معرف‌ها و تیتراسیون (INSO / ISO 17025):</span>
+            <span>دستورالعمل کنترل کیفی داخلی معرف‌ها و تیتراسیون (INSO / GLP):</span>
           </div>
           <p className="text-stone-600 dark:text-stone-300 leading-relaxed">
             کلیه محلول‌های استاندارد تیترانت (مانند هیدروکسید پتاسیم یا تیوسولفات سدیم) باید دارای فاکتور نرمالیته معین و تاریخ ساخت معتبر باشند. در صورت بروز هرگونه کدورت یا تغییر فاز در معرف‌ها، باید مجدداً تهیه یا استانداردسازی شوند.

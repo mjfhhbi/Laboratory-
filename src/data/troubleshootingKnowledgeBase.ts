@@ -33,7 +33,7 @@ export const EXPERIMENT_TROUBLESHOOT_TEMPLATES: ExperimentTroubleshootTemplate[]
     nameFa: 'درصد رطوبت (روش آون الکتریکی ۱۰۵-۱۰۲ درجه)',
     nameEn: 'Moisture Content (Oven Drying Method)',
     category: 'proximate_analysis',
-    standardReference: 'INSO 2406 / AOAC 925.10 / ISO 712',
+    standardReference: 'INSO 2406 / AOAC 925.10 / ISO 712-1:2024 (جایگزین ISO 712:2009)',
     stages: [
       'sampling_homogenization',
       'preparation_weighing',
@@ -132,7 +132,7 @@ export const EXPERIMENT_TROUBLESHOOT_TEMPLATES: ExperimentTroubleshootTemplate[]
     nameFa: 'درصد چربی شیر و لبنیات (روش اسیدبوتیرومتری ژربر)',
     nameEn: 'Fat Content in Milk & Dairy (Gerber Butyrometer Method)',
     category: 'dairy_testing',
-    standardReference: 'INSO 366 / ISO 2446 / AOAC 2000.18',
+    standardReference: 'ISO 19662:2018 / IDF 238 (غیرهموژنیزه؛ جایگزین ISO 2446:2008) / INSO 366 / مرجع هموژنیزه و UHT: ISO 23318:2022',
     stages: [
       'preparation_weighing',
       'digestion_reaction',
@@ -142,7 +142,7 @@ export const EXPERIMENT_TROUBLESHOOT_TEMPLATES: ExperimentTroubleshootTemplate[]
     ],
     commonEquipment: [
       'بوتیرومتر کالیبره ژربر شیر با درپوش لاستیکی (Gerber Butyrometer)',
-      'سانتریفیوژ اختصاصی ژرber با گرمکن ۶۵ درجه (Gerber Heated Centrifuge 1100 RPM)',
+      'سانتریفیوژ اختصاصی ژربر با گرمکن ۶۵ درجه (Gerber Heated Centrifuge 1100 RPM)',
       'حمام آب گرم ۶۵ درجه سلسیوس (Water Bath 65°C)',
       'دیسپنسر اتوماتیک اسید سولفوریک d=1.820 و ایزوآمیل الکل'
     ],
@@ -335,7 +335,7 @@ export const VERIFIED_LAB_ERRORS_DATABASE: DiagnosedLabError[] = [
     correctiveActionFa: 'پلیت‌ها را مجدداً به مدت ۶۰ دقیقه در آون ۱۰۳ درجه قرار دهید. سیلیکاژل‌های مرطوب را در آون ۱۶۰-۱۵۰ درجه به مدت ۳ ساعت احیا نمایید تا رنگ اولیه احیا شود. لبه‌های سمباده‌ای دسیکاتور را با گریس سیلیکونی هوابندی کنید.',
     preventiveActionFa: 'تدوین برنامه منظم هفتگی برای بررسی رنگ و احیای حرارتی سیلیکاژل بر اساس الزامات استاندارد ISO 17025 و باز نکردن درب دسیکاتور بیش از ۵ ثانیه حین جابجایی.',
     source: {
-      standardCode: 'INSO 2406 / ISO 712 / AOAC 925.10 / Eurachem QA Guide',
+      standardCode: 'INSO 2406 / ISO 712-1:2024 / AOAC 925.10 / Eurachem QA Guide',
       titleFa: 'استاندارد ملی ایران ۲۴۰۶ و راهنمای تضمین کیفیت در شیمی تجزیه Eurachem',
       fullCitation: 'Eurachem / CITAC Guide: Quality Assurance for Research and Development and Non-routine Analysis (2021) & AOAC Official Methods of Analysis (21st Ed.), Appendix E.',
       yearOrEdition: '2021 / 21st Edition',
@@ -545,14 +545,14 @@ export const VERIFIED_LAB_ERRORS_DATABASE: DiagnosedLabError[] = [
     probableCauseFa: '۱. ریختن سریع شیر روی اسید سولفوریک به جای سر دادن آرام از دیواره لوله با زاویه ۴۵ درجه. ۲. چگالی اسید سولفوریک بیش از ۱.۸۲۵ گرم بر سانتی‌متر مکعب بوده است. ۳. تکان دادن خشن و ناگهانی بوتیرومتر به جای وارونه‌سازی آرام در داخل شیکر محافظ.',
     diagnosticMethodFa: 'اندازه‌گیری چگالی اسید با هیدرومتر استاندارد در دمای ۲۰ درجه (باید ۱.۸۲۰ تا ۱.۸۲۵ باشد).',
     correctiveActionFa: 'آزمون را تجدید کنید: ابتدا ۱۰ میلی‌لیتر اسید سولفوریک با چگالی دقیق ۱.۸۲۰ در بوتیرومتر ریخته، ۱۰.۷۵ میلی‌لیتر شیر را بسیار آرام از دیواره لوله هدایت کنید تا دو فاز مجزا تشکیل شود، سپس ۱ میلی‌لیتر ایزوآمیل الکل افزوده، درپوش را محکم کرده و با احتیاط وارونه کنید.',
-    preventiveActionFa: 'استفاده از دیسپنسرهای کالیبره اتوماتیک با نازل زاویه‌دار و بررسی ماهانه دانسیته اسید طبق ISO 2446.',
+    preventiveActionFa: 'استفاده از دیسپنسرهای کالیبره اتوماتیک با نازل زاویه‌دار و بررسی ماهانه دانسیته اسید طبق ISO 19662:2018 (مختص شیر غیرهموژنیزه؛ جایگزین ISO 2446:2008). برای شیر هموژنیزه و UHT روش ژربیر مجاز نیست و باید از روش مرجع وزنی ISO 23318:2022 (جایگزین ISO 1211:2010 منسوخ) استفاده شود.',
     source: {
-      standardCode: 'INSO 366 / ISO 2446 / AOAC 2000.18',
-      titleFa: 'استاندارد ملی ایران ۳۶۶ و روش ISO 2446 - تعیین چربی شیر به روش ژربر',
-      fullCitation: 'ISO 2446:2008 (IDF 226:2008): Milk - Determination of fat content - Gerber butyrometric method.',
-      yearOrEdition: '2008 (Reconfirmed 2020)',
+      standardCode: 'ISO 19662:2018 / IDF 238 / INSO 366 / مرجع هموژنیزه و UHT: ISO 23318:2022',
+      titleFa: 'استاندارد ISO 19662:2018 (جایگزین ISO 2446؛ غیرهموژنیزه) و استاندارد ملی ۳۶۶ - تعیین چربی شیر به روش ژربر',
+      fullCitation: 'ISO 19662:2018 (IDF 238:2018): Milk - Determination of fat content - Gerber method (Supersedes ISO 2446:2008; excludes homogenized milk); Ref for homogenized/UHT milk: ISO 23318:2022 (IDF 249:2022, replaces withdrawn ISO 1211:2010).',
+      yearOrEdition: '2018 (Supersedes ISO 2446:2008)',
       organization: 'International Dairy Federation / ISO',
-      clauseOrPage: 'Section 6.3 Reagent Preparation & Sulfuric Acid SG Control'
+      clauseOrPage: 'Reagent Preparation & Sulfuric Acid SG Control (نیازمند تطبیق شماره بند با متن رسمی ISO 19662)'
     },
     triggerKeywords: ['ژربر', 'بوتیرومتر', 'سیاه', 'سوخته', 'اسید سولفوریک', 'شیر', 'charred_plug']
   },

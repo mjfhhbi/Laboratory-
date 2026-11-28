@@ -215,7 +215,7 @@ export const EquipmentDetailModal: React.FC<EquipmentDetailModalProps> = ({
                 </h4>
                 <p className="text-xs text-emerald-800 dark:text-emerald-400 leading-relaxed">
                   {equipment.isSourceVerified
-                    ? 'مشخصات فنی و حدود اندازه‌گیری این دستگاه بر مبنای استانداردهای ملی INSO، روش‌های AOAC و الزامات ISO 17025 تدوین شده است.'
+                    ? 'مشخصات فنی و حدود اندازه‌گیری این دستگاه بر مبنای استانداردهای روش (INSO/AOAC) و راهنمای عمومی کالیبراسیون آزمایشگاهی (GLP) تنظیم شده و جایگزین گواهی کالیبراسیون معتبر نیست.'
                     : 'مشخصات بر مبنای راهنمای عمومی تجهیزات آزمایشگاهی تنظیم گردیده است.'}
                 </p>
               </div>

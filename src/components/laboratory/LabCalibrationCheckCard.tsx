@@ -96,7 +96,7 @@ export const LabCalibrationCheckCard: React.FC<LabCalibrationCheckCardProps> = (
         <div className="p-4 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/60 text-xs space-y-1.5 text-sky-950 dark:text-sky-200">
           <div className="font-bold flex items-center gap-2">
             <Info className="w-4 h-4 text-sky-600 shrink-0" />
-            <span>دستورالعمل کالیبراسیون و تضمین کیفیت (GLP / ISO 17025):</span>
+            <span>چک‌لیست داخلی کنترل کالیبراسیون و تضمین کیفیت (GLP — غیرمورد تایید برای ممیزی رسمی):</span>
           </div>
           <p className="text-stone-600 dark:text-stone-300 leading-relaxed">
             پیش از آغاز هر آزمون، کلیه تجهیزات سنجش (مانند ترازوهای آنالیتیکال، بورت، pH متر، انکوباتور و رفراکتومتر) باید دارای برچسب کالیبراسیون معتبر بوده و از نظر پایداری نقطه صفر و عدم وجود انحراف بررسی گردند.

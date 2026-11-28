@@ -201,11 +201,53 @@ export function criticalF(alpha: number, df1: number, df2: number): number {
   return (low + high) / 2;
 }
 
+// Regularized upper incomplete gamma Q(a, x) = 1 - P(a, x)
+export function upperIncompleteGammaQ(a: number, x: number): number {
+  if (x <= 0) return 1.0;
+  if (a <= 0) return 0.0;
+
+  const gln = logGamma(a);
+  if (x < a + 1.0) {
+    // Series representation for P(a, x)
+    let ap = a;
+    let sum = 1.0 / a;
+    let del = sum;
+    for (let n = 1; n <= 300; n++) {
+      ap += 1.0;
+      del *= x / ap;
+      sum += del;
+      if (Math.abs(del) < Math.abs(sum) * 1e-14) break;
+    }
+    const pLower = sum * Math.exp(-x + a * Math.log(x) - gln);
+    return Math.min(1.0, Math.max(0.0, 1.0 - pLower));
+  }
+
+  // Lentz's continued fraction for Q(a, x)
+  const FPMIN = 1e-30;
+  let b = x + 1.0 - a;
+  let c = 1.0 / FPMIN;
+  let d = 1.0 / (Math.abs(b) < FPMIN ? FPMIN : b);
+  let h = d;
+  for (let i = 1; i <= 300; i++) {
+    const an = -i * (i - a);
+    b += 2.0;
+    d = an * d + b;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = b + an / c;
+    if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1.0 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1.0) < 1e-14) break;
+  }
+  const qUpper = Math.exp(-x + a * Math.log(x) - gln) * h;
+  return Math.min(1.0, Math.max(0.0, qUpper));
+}
+
 // Chi-Square distribution p-value: P(X^2 >= chiSq | df)
 export function chiSquarePValue(chiSq: number, df: number): number {
   if (chiSq <= 0 || df <= 0) return 1.0;
-  // Chi-Square is special case of Gamma distribution
-  return fDistributionPValue(chiSq / df, df, 100000); // asymptotic
+  return upperIncompleteGammaQ(df / 2.0, chiSq / 2.0);
 }
 
 // Critical Grubbs test value G_crit for n observations at alpha = 0.05
@@ -229,48 +271,92 @@ export const DIXON_Q_CRITICAL_95: Record<number, number> = {
   10: 0.466
 };
 
-// Studentized Range (q) critical value for Tukey's HSD (approx for k groups and df_error at alpha=0.05)
+// 16-point Gauss-Legendre nodes & weights on [-1, 1]
+const GL16_NODES = [
+  -0.9894009349916499, -0.9445750230732326, -0.8656312023878318, -0.7554044083550030,
+  -0.6178762444026438, -0.4580167776572274, -0.2816035507792589, -0.0950125098376374,
+   0.0950125098376374,  0.2816035507792589,  0.4580167776572274,  0.6178762444026438,
+   0.7554044083550030,  0.8656312023878318,  0.9445750230732326,  0.9894009349916499
+];
+const GL16_WEIGHTS = [
+  0.0271524594117541, 0.0622535239386479, 0.0951585116824928, 0.1246289712555339,
+  0.1495959888165767, 0.1691565193950025, 0.1826034150449236, 0.1894506104550685,
+  0.1894506104550685, 0.1826034150449236, 0.1691565193950025, 0.1495959888165767,
+  0.1246289712555339, 0.0951585116824928, 0.0622535239386479, 0.0271524594117541
+];
+
+function normalRangeCDF(w: number, k: number): number {
+  if (w <= 0) return 0.0;
+  const invSqrt2Pi = 0.3989422804014327;
+  // Integrate z over [-6.0, 6.0] using composite 2x16-point Gauss-Legendre
+  let total = 0.0;
+  const spans: [number, number][] = [[-6.0, 0.0], [0.0, 6.0]];
+  for (const [a, b] of spans) {
+    const mid = 0.5 * (a + b);
+    const half = 0.5 * (b - a);
+    let sub = 0.0;
+    for (let i = 0; i < 16; i++) {
+      const z = mid + half * GL16_NODES[i];
+      const phiZ = invSqrt2Pi * Math.exp(-0.5 * z * z);
+      const diffCdf = Math.max(0.0, standardNormalCDF(z + w) - standardNormalCDF(z));
+      sub += GL16_WEIGHTS[i] * phiZ * Math.pow(diffCdf, k - 1);
+    }
+    total += half * sub;
+  }
+  return Math.min(1.0, Math.max(0.0, k * total));
+}
+
+// Studentized Range CDF: P(Q <= q | k groups, dfError)
+export function studentizedRangeCDF(q: number, k: number, dfError: number): number {
+  if (q <= 0 || k < 2) return 0.0;
+  if (dfError > 200) {
+    return normalRangeCDF(q, k);
+  }
+  const halfNu = 0.5 * dfError;
+  const logConst = Math.log(2.0) + halfNu * Math.log(halfNu) - logGamma(halfNu);
+  const stdS = 1.0 / Math.sqrt(2.0 * dfError);
+  const sMin = Math.max(1e-4, 1.0 - 5.5 * stdS);
+  const sMax = Math.max(2.5, 1.0 + 6.5 * stdS);
+  const mid = 0.5 * (sMin + sMax);
+  const half = 0.5 * (sMax - sMin);
+
+  let cdf = 0.0;
+  for (let i = 0; i < 16; i++) {
+    const s = mid + half * GL16_NODES[i];
+    const logPdf = logConst + (dfError - 1.0) * Math.log(s) - halfNu * s * s;
+    const pdf = Math.exp(logPdf);
+    cdf += GL16_WEIGHTS[i] * pdf * normalRangeCDF(q * s, k);
+  }
+  return Math.min(1.0, Math.max(0.0, half * cdf));
+}
+
+// Studentized Range upper-tail p-value: P(Q >= q | k groups, dfError)
+export function studentizedRangePValue(q: number, k: number, dfError: number): number {
+  if (q <= 0) return 1.0;
+  return Math.min(1.0, Math.max(0.0, 1.0 - studentizedRangeCDF(q, k, dfError)));
+}
+
+// Studentized Range (q) critical value for Tukey's HSD & Duncan's MRT
 export function studentizedRangeCriticalQ(k: number, dfError: number, alpha: number = 0.05): number {
   if (dfError <= 0 || k < 2) return 2.77;
-  
-  // High-accuracy empirical approximation (Copenhaver & Holland / Dunnett)
-  const z = inverseNormalCDF(1 - alpha / 2);
-  const qInf = Math.SQRT2 * (z + 0.5 * Math.log(k));
-  // Small sample adjustment for df
-  const adj = 1 + (qInf * qInf + 2) / (4 * dfError);
-  const qEst = qInf * adj;
-  
-  // Standard benchmark anchors for alpha = 0.05
-  if (alpha === 0.05) {
-    if (k === 3) {
-      if (dfError <= 6) return 4.34;
-      if (dfError <= 8) return 4.04;
-      if (dfError <= 10) return 3.88;
-      if (dfError <= 12) return 3.77;
-      if (dfError <= 15) return 3.67;
-      if (dfError <= 20) return 3.58;
-      if (dfError <= 30) return 3.49;
-      return 3.31;
-    }
-    if (k === 4) {
-      if (dfError <= 6) return 4.90;
-      if (dfError <= 8) return 4.53;
-      if (dfError <= 10) return 4.33;
-      if (dfError <= 12) return 4.20;
-      if (dfError <= 15) return 4.08;
-      if (dfError <= 20) return 3.96;
-      if (dfError <= 30) return 3.85;
-      return 3.63;
-    }
-    if (k === 5) {
-      if (dfError <= 8) return 4.89;
-      if (dfError <= 10) return 4.65;
-      if (dfError <= 12) return 4.51;
-      if (dfError <= 15) return 4.37;
-      if (dfError <= 20) return 4.23;
-      return 3.86;
-    }
+  if (alpha <= 0) return 20.0;
+  if (alpha >= 1) return 0.0;
+
+  let low = 0.1;
+  let high = dfError <= 2 ? 40.0 : 18.0;
+  while (studentizedRangePValue(high, k, dfError) > alpha && high < 200) {
+    high *= 2.0;
   }
 
-  return Math.max(2.5, qEst);
+  for (let iter = 0; iter < 36; iter++) {
+    const mid = 0.5 * (low + high);
+    const p = studentizedRangePValue(mid, k, dfError);
+    if (p > alpha) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+    if (high - low < 1e-5) break;
+  }
+  return 0.5 * (low + high);
 }

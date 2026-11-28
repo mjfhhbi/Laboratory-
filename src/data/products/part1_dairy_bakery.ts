@@ -426,7 +426,7 @@ export const PART1_PRODUCTS: FoodCatalogProduct[] = [
     },
     packagingSpecs: {
       primaryPackagingMaterialFa: 'پوشش پلی‌آمید ۵ لایه ضد بخار و اکسیژن (PA/PE) یا فیلم ترموفرمینگ وکیوم',
-      secondaryPackagingMaterialFa: 'کارتن سه لایه کرافت با برچسب استاندارد و ردگیری بارکد بهمن',
+      secondaryPackagingMaterialFa: 'کارتن سه لایه کرافت با برچسب استاندارد و ردگیری بارکد بچ',
       barrierPropertiesFa: 'نفوذپذیری اکسیژن زیر ۱۰ سی‌سی در مترمربع در ۲۴ ساعت',
       hermeticSealTestFa: 'تست یکپارچگی دوخت و عدم وجود نشتی هوا تحت فشار خلاء ۶۰ کیلوپاسکال'
     },

@@ -9,6 +9,7 @@ import {
   Award,
   CheckCircle2,
   XCircle,
+  AlertTriangle,
   FileText,
   Printer,
   User,
@@ -137,12 +138,30 @@ export const LabFinalizeCard: React.FC<LabFinalizeCardProps> = ({
 
           <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-850 border border-stone-200 dark:border-stone-800 space-y-1">
             <span className="text-stone-400 block text-[11px]">وضعیت انطباق قانونی:</span>
-            <div className="font-bold text-sm text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>{conformance?.isCompliant !== false ? 'منطبق با ضوابط' : 'عدم انطباق'}</span>
+            <div className={`font-bold text-sm flex items-center gap-1 ${
+              conformance?.verdict === 'compliant'
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : conformance?.verdict === 'non_compliant'
+                ? 'text-rose-700 dark:text-rose-400'
+                : 'text-amber-700 dark:text-amber-400'
+            }`}>
+              {conformance?.verdict === 'compliant' ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              ) : conformance?.verdict === 'non_compliant' ? (
+                <XCircle className="w-4 h-4 text-rose-600" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-amber-600" />
+              )}
+              <span>
+                {conformance?.verdict === 'compliant'
+                  ? 'منطبق با ضوابط'
+                  : conformance?.verdict === 'non_compliant'
+                  ? 'عدم انطباق (Fail)'
+                  : 'ارزیابی‌نشده / نیازمند بررسی'}
+              </span>
             </div>
             <span className="text-stone-500 text-[11px] block">
-              تکرارپذیری: {repeatability?.relativeStandardDeviationPercent !== undefined ? `${repeatability.relativeStandardDeviationPercent.toFixed(2)}%` : 'مجاز'}
+              تکرارپذیری: {repeatability?.relativeStandardDeviationPercent !== undefined ? `${repeatability.relativeStandardDeviationPercent.toFixed(2)}%` : 'ارزیابی‌نشده'}
             </span>
           </div>
         </div>

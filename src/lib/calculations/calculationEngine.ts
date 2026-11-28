@@ -78,6 +78,7 @@ export function runFormulaCalculation(
 
   // Convert inputs if inputUnits are provided
   const normalizedInputs: Record<string, number | undefined> = { ...rawInputs };
+  const conversionErrors: string[] = [];
 
   if (options.inputUnits && formula.variables) {
     for (const v of formula.variables) {
@@ -89,9 +90,27 @@ export function runFormulaCalculation(
         if (conv.success) {
           normalizedInputs[v.id] = conv.value;
           normalizedInputs[v.symbol] = conv.value;
+        } else {
+          conversionErrors.push(`خطای تبدیل واحد برای «${v.nameFa}»: ${conv.explanationFa}`);
         }
       }
     }
+  }
+
+  if (conversionErrors.length > 0) {
+    return {
+      success: false,
+      value: null,
+      formattedValue: '-',
+      unit: formula.outputUnit,
+      decimals: options.decimals ?? formula.defaultDecimals,
+      standardReference: formula.standardReference,
+      isScientificallyValid: false,
+      trace: [],
+      warnings: [],
+      errors: conversionErrors,
+      evaluatedAt: new Date().toISOString()
+    };
   }
 
   return formula.execute(normalizedInputs, options);

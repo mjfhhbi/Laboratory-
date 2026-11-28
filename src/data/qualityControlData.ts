@@ -25,7 +25,7 @@ import {
 /**
  * 1. Verified Acceptance Limits Repository (from Authentic Standards)
  */
-export const VERIFIED_ACCEPTANCE_LIMITS: VerifiedAcceptanceLimit[] = [
+export const VERIFIED_ACCEPTANCE_LIMITS: VerifiedAcceptanceLimit[] = ([
   // --- Dairy: Pasteurized Whole Milk (شیر پاستوریزه کامل) ---
   {
     id: 'limit-milk-fat',
@@ -308,12 +308,17 @@ export const VERIFIED_ACCEPTANCE_LIMITS: VerifiedAcceptanceLimit[] = [
     controlLimitUpper: 48.9,
     controlLimitLower: 38.1
   }
-];
+] as VerifiedAcceptanceLimit[]).map((item) => ({
+  ...item,
+  verificationStatus: 'unverified_clause' as const,
+  verificationNoteFa: 'شماره بند/جدول استاندارد ملی نیاز به تطبیق با متن رسمی INSO دارد؛ خطوط کنترل SPC تاریخی صرفاً داده نمونه آموزشی هستند.',
+  isDemoSpcBaseline: true
+}));
 
 /**
- * 2. Equipment Registry with Active Calibration Status
+ * 2. Equipment Registry with Active Calibration Status (Demo Dataset)
  */
-export const EQUIPMENT_REGISTRY: EquipmentCalibrationRecord[] = [
+export const EQUIPMENT_REGISTRY: EquipmentCalibrationRecord[] = ([
   {
     equipmentId: 'eq-bal-001',
     equipmentNameFa: 'ترازوی تحلیلی ۴ رقمی آنالیتیکال',
@@ -418,12 +423,12 @@ export const EQUIPMENT_REGISTRY: EquipmentCalibrationRecord[] = [
     calibrationCertificateNo: 'CAL-2026-SOX-1014',
     calibrationProvider: 'بوخی سوئیس - واحد پشتیبانی'
   }
-];
+] as EquipmentCalibrationRecord[]).map((item) => ({ ...item, isDemoData: true }));
 
 /**
- * 3. Reagent Lots Registry (Traceability of Chemicals)
+ * 3. Reagent Lots Registry (Traceability of Chemicals - Demo Dataset)
  */
-export const REAGENT_LOTS_REGISTRY: ReagentLotRecord[] = [
+export const REAGENT_LOTS_REGISTRY: ReagentLotRecord[] = ([
   {
     reagentId: 'reag-naoh-01',
     reagentNameFa: 'سدیم هیدروکسید ۰.۱ نرمال استانداردشده',
@@ -494,12 +499,12 @@ export const REAGENT_LOTS_REGISTRY: ReagentLotRecord[] = [
     preparationOrStandardizationDate: '2026-02-20',
     standardizedFactorOrTiter: 0.198
   }
-];
+] as ReagentLotRecord[]).map((item) => ({ ...item, isDemoData: true }));
 
 /**
- * 4. Operators / Analysts Registry
+ * 4. Operators / Analysts Registry (Demo Dataset)
  */
-export const OPERATOR_REGISTRY: OperatorRecord[] = [
+export const OPERATOR_REGISTRY: OperatorRecord[] = ([
   {
     operatorId: 'op-qc-101',
     fullNameFa: 'مهندس سارا رستمی',
@@ -518,7 +523,7 @@ export const OPERATOR_REGISTRY: OperatorRecord[] = [
     operatorId: 'op-qa-103',
     fullNameFa: 'دکتر مریم مهدوی',
     fullNameEn: 'Dr. Maryam Mahdavi',
-    qualificationFa: 'دکترای علوم و صنایع غذایی - مدیر تضمین کیفیت و سرممیز ISO 17025',
+    qualificationFa: 'دکترای علوم و صنایع غذایی - مدیر تضمین کیفیت (داده نمونه آموزشی)',
     role: 'qa_manager'
   },
   {
@@ -528,12 +533,12 @@ export const OPERATOR_REGISTRY: OperatorRecord[] = [
     qualificationFa: 'کارشناس ارشد میکروبیولوژی کاربردی صنایع غذایی',
     role: 'microbiologist'
   }
-];
+] as OperatorRecord[]).map((item) => ({ ...item, isDemoData: true }));
 
 /**
- * 5. Production Batches Repository
+ * 5. Production Batches Repository (Demo Dataset)
  */
-export const BENCHMARK_PRODUCTION_BATCHES: QCProductionBatch[] = [
+export const BENCHMARK_PRODUCTION_BATCHES: QCProductionBatch[] = ([
   {
     batchNumber: 'BATCH-2026-MILK-104',
     productNameFa: 'شیر پاستوریزه ۳٪ چربی بطری ۱ لیتری',
@@ -548,7 +553,7 @@ export const BENCHMARK_PRODUCTION_BATCHES: QCProductionBatch[] = [
       qaManagerName: 'دکتر مریم مهدوی',
       decisionDate: '2026-08-25',
       certificateNumber: 'COA-2026-MILK-104-REL',
-      commentsFa: 'کلیه نتایج فیزیکوشیمیایی، چربی، اسیدیته و میکروبی منطبق بر استاندارد ملی INSO 2406 بوده و خروج بهمن بلامانع است.'
+      commentsFa: 'کلیه نتایج فیزیکوشیمیایی، چربی، اسیدیته و میکروبی منطبق بر استاندارد ملی INSO 2406 بوده و خروج بچ بلامانع است.'
     }
   },
   {
@@ -601,12 +606,12 @@ export const BENCHMARK_PRODUCTION_BATCHES: QCProductionBatch[] = [
       commentsFa: 'رطوبت ۱۳.۳٪ و خاکستر ۰.۵۸٪ منطبق بر استاندارد INSO 103.'
     }
   }
-];
+] as QCProductionBatch[]).map((item) => ({ ...item, isDemoData: true }));
 
 /**
- * 6. Benchmark Samples Repository
+ * 6. Benchmark Samples Repository (Demo Dataset)
  */
-export const BENCHMARK_QC_SAMPLES: QCSample[] = [
+export const BENCHMARK_QC_SAMPLES: QCSample[] = ([
   {
     id: 'smp-2026-0810',
     sampleCode: 'SMP-2026-MILK-104-A',
@@ -671,12 +676,12 @@ export const BENCHMARK_QC_SAMPLES: QCSample[] = [
     sampleState: 'approved',
     retainedSampleLocation: 'کابینت نمونه‌های غلات C-08'
   }
-];
+] as QCSample[]).map((item) => ({ ...item, isDemoData: true }));
 
 /**
- * 7. Benchmark QC Test Results with Replicates, Traceability & Calculations
+ * 7. Benchmark QC Test Results with Replicates, Traceability & Calculations (Demo Dataset)
  */
-export const BENCHMARK_QC_TEST_RESULTS: QCTestResult[] = [
+export const BENCHMARK_QC_TEST_RESULTS: QCTestResult[] = ([
   {
     id: 'res-milk-fat-104',
     sampleId: 'smp-2026-0810',
@@ -806,13 +811,13 @@ export const BENCHMARK_QC_TEST_RESULTS: QCTestResult[] = [
     },
     analystRemarksFa: 'آزمون شاهد (بلانک) انجام شد و حجم مصرفی تیوسولفات بلانک از تیتر کسر گردید.'
   }
-];
+] as QCTestResult[]).map((item) => ({ ...item, isDemoData: true }));
 
 /**
- * 8. 20 Historical Run Points for Shewhart Control Chart & SPC Trend Analysis
+ * 8. 20 Historical Run Points for Shewhart Control Chart & SPC Trend Analysis (Demo Dataset)
  * (Simulating 20 consecutive production batches for Milk Fat % w/w)
  */
-export const MILK_FAT_HISTORICAL_RUNS: QCTrendPoint[] = [
+export const MILK_FAT_HISTORICAL_RUNS: QCTrendPoint[] = ([
   { batchNumber: 'B-081', sampleCode: 'SMP-081', date: '2026-08-01', value: 3.16, mean: 3.18, ucl: 3.285, lcl: 3.075, uwl: 3.25, lwl: 3.11, usl: 3.60, lsl: 3.00, status: 'in_spec_in_control', operator: 'سارا رستمی', equipment: 'Gerber Centrifuge' },
   { batchNumber: 'B-082', sampleCode: 'SMP-082', date: '2026-08-02', value: 3.17, mean: 3.18, ucl: 3.285, lcl: 3.075, uwl: 3.25, lwl: 3.11, usl: 3.60, lsl: 3.00, status: 'in_spec_in_control', operator: 'سارا رستمی', equipment: 'Gerber Centrifuge' },
   { batchNumber: 'B-083', sampleCode: 'SMP-083', date: '2026-08-03', value: 3.19, mean: 3.18, ucl: 3.285, lcl: 3.075, uwl: 3.25, lwl: 3.11, usl: 3.60, lsl: 3.00, status: 'in_spec_in_control', operator: 'علی کاظمی', equipment: 'Gerber Centrifuge' },
@@ -833,12 +838,12 @@ export const MILK_FAT_HISTORICAL_RUNS: QCTrendPoint[] = [
   { batchNumber: 'B-098', sampleCode: 'SMP-098', date: '2026-08-18', value: 3.20, mean: 3.18, ucl: 3.285, lcl: 3.075, uwl: 3.25, lwl: 3.11, usl: 3.60, lsl: 3.00, status: 'in_spec_in_control', operator: 'علی کاظمی', equipment: 'Gerber Centrifuge' },
   { batchNumber: 'B-099', sampleCode: 'SMP-099', date: '2026-08-19', value: 3.21, mean: 3.18, ucl: 3.285, lcl: 3.075, uwl: 3.25, lwl: 3.11, usl: 3.60, lsl: 3.00, status: 'in_spec_in_control', operator: 'سارا رستمی', equipment: 'Gerber Centrifuge' },
   { batchNumber: 'B-100', sampleCode: 'SMP-100', date: '2026-08-20', value: 3.20, mean: 3.18, ucl: 3.285, lcl: 3.075, uwl: 3.25, lwl: 3.11, usl: 3.60, lsl: 3.00, status: 'in_spec_in_control', operator: 'سارا رستمی', equipment: 'Gerber Centrifuge' }
-];
+] as QCTrendPoint[]).map((item) => ({ ...item, isDemoData: true }));
 
 /**
- * 9. Non-Conformance & Deviation Cases
+ * 9. Non-Conformance & Deviation Cases (Demo Dataset)
  */
-export const BENCHMARK_QC_DEVIATIONS: QCDeviation[] = [
+export const BENCHMARK_QC_DEVIATIONS: QCDeviation[] = ([
   {
     id: 'dev-2026-014',
     deviationNumber: 'DEV-2026-014',
@@ -847,7 +852,7 @@ export const BENCHMARK_QC_DEVIATIONS: QCDeviation[] = [
     sourceType: 'oos_result',
     batchNumber: 'BATCH-2026-OIL-088',
     titleFa: 'انحراف عدد پراکسید روغن سرخ‌کردنی به ۲.۴۵ meq O2/kg (فراتر از سقف ۲.۰ استاندارد INSO 4152)',
-    descriptionFa: 'در جریان آزمون کنترل کیفیت خروج بهمن شماره BATCH-2026-OIL-088، عدد پراکسید روغن سرخ‌کردنی ۲.۴۵ میلی‌اکی‌والان بر کیلوگرم ثبت شد که با استاندارد ملی INSO 4152 (حداکثر ۲.۰) مغایرت دارد.',
+    descriptionFa: 'در جریان آزمون کنترل کیفیت خروج بچ شماره BATCH-2026-OIL-088، عدد پراکسید روغن سرخ‌کردنی ۲.۴۵ میلی‌اکی‌والان بر کیلوگرم ثبت شد که با استاندارد ملی INSO 4152 (حداکثر ۲.۰) مغایرت دارد.',
     rootCauseAnalysisFa: {
       category: 'machine',
       rootCauseSummaryFa: 'خرابی و افت فشار در سامانه تزریق گاز نیتروژن (N2 Sparging) در مخزن ذخیره خنک‌کننده روغن که منجر به هوادهی ناخواسته روغن داغ در دمای ۷۵ درجه شد.',
@@ -859,7 +864,7 @@ export const BENCHMARK_QC_DEVIATIONS: QCDeviation[] = [
         'ریشه نهایی: نقص در برنامه نگهداری و تعمیرات پیشگیرانه (PM) تجهیزات جانبی تانک.'
       ]
     },
-    immediateCorrectionFa: 'توقف فوری خط بسته‌بندی، ایزولاسیون و الصاق برچسب قرمز قرنطینه (Quarantine) بر روی مخزن ۸۰۰۰ لیتری بهمن ۰۸۸ جهت جلوگیری از ورود به بازار.',
+    immediateCorrectionFa: 'توقف فوری خط بسته‌بندی، ایزولاسیون و الصاق برچسب قرمز قرنطینه (Quarantine) بر روی مخزن ۸۰۰۰ لیتری بچ ۰۸۸ جهت جلوگیری از ورود به بازار.',
     productDisposition: 'rework',
     reportedBy: 'مهندس سارا رستمی (آنالیست QC)',
     status: 'capa_assigned',
@@ -883,12 +888,12 @@ export const BENCHMARK_QC_DEVIATIONS: QCDeviation[] = [
     status: 'closed',
     capaId: 'capa-2026-010'
   }
-];
+] as QCDeviation[]).map((item) => ({ ...item, isDemoData: true }));
 
 /**
- * 10. Corrective and Preventive Action (CAPA) Repository
+ * 10. Corrective and Preventive Action (CAPA) Repository (Demo Dataset)
  */
-export const BENCHMARK_CAPA_ACTIONS: QCCAPAAction[] = [
+export const BENCHMARK_CAPA_ACTIONS: QCCAPAAction[] = ([
   {
     id: 'capa-2026-009',
     capaNumber: 'CAPA-2026-009',
@@ -903,7 +908,7 @@ export const BENCHMARK_CAPA_ACTIONS: QCCAPAAction[] = [
       reviewDate: '2026-09-25',
       reviewedBy: 'دکتر مریم مهدوی (مدیر تضمین کیفیت)',
       isEffective: true,
-      evidenceNotesFa: 'در پایش ۱۰ بهمن متوالی پس از نصب سنسور، میانگین عدد پراکسید به ۰.۷۵ meq/kg تثبیت گردید و هیچ‌گونه نوسان اکسیژن رخ نداد.'
+      evidenceNotesFa: 'در پایش ۱۰ بچ متوالی پس از نصب سنسور، میانگین عدد پراکسید به ۰.۷۵ meq/kg تثبیت گردید و هیچ‌گونه نوسان اکسیژن رخ نداد.'
     },
     status: 'in_progress'
   },
@@ -912,7 +917,7 @@ export const BENCHMARK_CAPA_ACTIONS: QCCAPAAction[] = [
     capaNumber: 'CAPA-2026-010',
     deviationId: 'dev-2026-015',
     actionType: 'preventive',
-    titleFa: 'راه‌اندازی سیستم هشدار پیامکی و کارتابلی انقضای کالیبراسیون تجهیزات آزمایشگاه (ISO 17025)',
+    titleFa: 'راه‌اندازی سیستم هشدار پیامکی و کارتابلی انقضای کالیبراسیون تجهیزات آزمایشگاه (پایش داخلی GLP)',
     actionPlanFa: 'ایجاد ماژول پایش خودکار ۳۰ روز قبل از انقضاء برای کلیه ابزارهای سنجش و الصاق بارکد QR برچسب کالیبراسیون روی بدنه دستگاه‌ها.',
     rootCauseAddressedFa: 'حذف خطای انسانی در فراموشی تاریخ‌های کالیبراسیون دوره‌ای ادوات آزمایشگاهی.',
     assignedTo: 'مهندس سارا رستمی (مسئول کنترل تجهیزات)',
@@ -926,24 +931,24 @@ export const BENCHMARK_CAPA_ACTIONS: QCCAPAAction[] = [
     },
     status: 'verified_closed'
   }
-];
+] as QCCAPAAction[]).map((item) => ({ ...item, isDemoData: true }));
 
 /**
  * 11. Educational Framework: Comprehensive QC vs QA Matrix
  */
 export const QC_QA_EDUCATIONAL_GUIDE = {
   titleFa: 'چارچوب جامع مفاهیم و تمایزات کنترل کیفیت (QC) و تضمین کیفیت (QA)',
-  summaryFa: 'در صنایع غذایی نوین و الزامات استاندارد ISO 17025، ISO 22000 و GMP، کنترل کیفیت و تضمین کیفیت دو بال مکمل یکدیگر هستند اما از حیث اهداف، سطح اقدام و رویکرد اجرایی تمایزات بنیادین دارند.',
+  summaryFa: 'در صنایع غذایی نوین و چارچوب‌های مدیریتی (ISO 22000، GMP و مبانی ISO/IEC 17025)، کنترل کیفیت و تضمین کیفیت دو بال مکمل یکدیگر هستند؛ توجه داشته باشید این سامانه ابزار محاسبه و مستندسازی داخلی است و جایگزین اعتبارنامه‌دهی قانونی آزمایشگاه نیست.',
   comparisonPoints: [
     {
       parameterFa: 'ماهیت و هدف اصلی',
       qaFa: 'تضمین کیفیت فرآیندمحور و پیشگیرانه (Preventive) است؛ هدف آن ایجاد اطمینان از این است که فرآیندها به‌گونه‌ای طراحی شده‌اند که محصول نهایی بدون عیب و مطابق استاندارد تولید شود.',
-      qcFa: 'کنترل کیفیت محصول‌محور و کشف‌کننده (Detection) است؛ هدف آن اندازه‌گیری، آزمون، بازرسی و مقایسه ویژگی‌های فیزیکوشیمیایی و میکروبی بهمن با حدود استاندارد است.'
+      qcFa: 'کنترل کیفیت محصول‌محور و کشف‌کننده (Detection) است؛ هدف آن اندازه‌گیری، آزمون، بازرسی و مقایسه ویژگی‌های فیزیکوشیمیایی و میکروبی بچ با حدود استاندارد است.'
     },
     {
       parameterFa: 'زمان و نقطه تمرکز',
       qaFa: 'پیش از تولید و در تمام طول زنجیره تامین (طراحی سیستم، ممیزی‌ها، اعتبارسنجی روش‌ها، آموزش پرسنل، تدوین SOPها و برنامه‌های کالیبراسیون).',
-      qcFa: 'در حین تولید و پس از تولید (نمونه‌برداری از مواد اولیه، حین فرآیند، محصول نهایی، کنترل بهمن‌ها و تصمیم‌گیری درباره آزادسازی، قرنطینه یا ریجکت).'
+      qcFa: 'در حین تولید و پس از تولید (نمونه‌برداری از مواد اولیه، حین فرآیند، محصول نهایی، کنترل بچ‌ها و تصمیم‌گیری درباره آزادسازی، قرنطینه یا ریجکت).'
     },
     {
       parameterFa: 'استانداردهای مرجع',

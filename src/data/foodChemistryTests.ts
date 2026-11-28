@@ -7,12 +7,12 @@ export const FOOD_CHEMISTRY_TESTS_DATABASE: FoodChemistryTest[] = [
     code: 'CHEM-MST-01',
     analyteFa: 'رطوبت و ماده خشک (Moisture & Total Solids)',
     analyteEn: 'Moisture and Dry Matter by Air Oven',
-    titleFa: 'تعیین رطوبت و ماده خشک به روش خشک‌کردن در آون هوای داغ (۱۰۵ درجه)',
-    titleEn: 'Determination of Moisture by Air-Oven Drying Method at 105°C',
+    titleFa: 'تعیین رطوبت و ماده خشک به روش خشک‌کردن در آون هوای داغ (مطابق ماتریس محصول)',
+    titleEn: 'Determination of Moisture by Air-Oven Drying Method (Matrix-Specific Temperature)',
     category: 'proximate_moisture',
     sectorCompatibility: ['dairy', 'cereal', 'meat', 'bakery', 'confectionery', 'spices'],
     objectiveFa: 'اندازه‌گیری درصد رطوبت و باقیمانده ماده خشک جهت انطباق با حدود استاندارد، ارزیابی کیفیت بافت و پیش‌بینی ماندگاری ماتریکس غذایی.',
-    chemicalPrincipleFa: 'تبخیر آب آزاد و بخشی از آب پیوندی نمونه تحت دمای کنترل‌شده ۱۰۵ ± ۲ درجه سلسیوس در فشار اتمسفریک تا رسیدن به وزن ثابت (Constant Weight). تفاوت وزن قبل و بعد از آون‌گذاری نشان‌دهنده مقدار رطوبت تبخیر شده است.',
+    chemicalPrincipleFa: 'تبخیر آب آزاد و بخشی از آب پیوندی نمونه در دمای اختصاصی هر ماتریس غذایی (۱۳۰–۱۳۳°C برای غلات/آرد در ISO 712-1:2024 جایگزین ISO 712:2009؛ ۱۰۲±۲°C برای شیر در ISO 6731؛ ۱۰۳±۲°C برای گوشت در ISO 1442 و چربی‌ها در ISO 662) تا رسیدن به وزن ثابت (Constant Weight). نکته: روش آون اتوماتیک ISO 712-2:2024 شامل ذرت و حبوبات نمی‌شود.',
     samplePreparation: {
       homogenizationProtocolFa: 'آسیاب کردن نمونه جامد در آسیاب آزمایشگاهی دربسته با اندازه ذرات کمتر از ۱ میلی‌متر، یا میکس یکنواخت نمونه‌های خمیری و مایع.',
       pretreatmentNotesFa: 'برای نمونه‌های چرب یا شیرین مایع، مخلوط کردن با ماسه سیلیسی اسیدشوی‌شده تکلیس‌شده (Acid-washed Calcined Sand) و میله شیشه‌ای جهت جلوگیری از تشکیل لایه پوسته سطحی (Crust formation).',
@@ -23,7 +23,7 @@ export const FOOD_CHEMISTRY_TESTS_DATABASE: FoodChemistryTest[] = [
       organization: 'INSO',
       standardNumber: 'INSO 2705',
       year: '1393',
-      titleFa: 'فرآورده‌های غذایی و کشاورزی - تعیین رطوبت به روش آون',
+      titleFa: 'فرآورده‌های غذایی و کشاورزی - تعیین رطوبت به روش آون (نیازمند تطبیق دمای اختصاصی محصول)',
       titleEn: 'Food and Agricultural Products - Determination of Moisture Content',
       scopeAndMatrix: 'غلات، آرد، محصولات نانوایی، شیر خشک، خوراک دام و محصولات غذایی عمومی',
       isPrimaryNationalStandard: true
@@ -32,16 +32,16 @@ export const FOOD_CHEMISTRY_TESTS_DATABASE: FoodChemistryTest[] = [
       {
         organization: 'AOAC',
         standardNumber: 'AOAC 925.10',
-        titleFa: 'روش رسمی AOAC برای رطوبت در آرد و غلات',
-        titleEn: 'Solids (Total) and Moisture in Flour - Air Oven Method at 130°C / 105°C',
-        scopeAndMatrix: 'Flour, Cereals and Bakery Products'
+        titleFa: 'روش رسمی AOAC برای رطوبت در آرد و غلات (۱۳۰ درجه سلسیوس، ۱ ساعت)',
+        titleEn: 'Solids (Total) and Moisture in Flour - Air Oven Method at 130°C',
+        scopeAndMatrix: 'Flour and Cereals (130 °C, 1 h)'
       },
       {
         organization: 'ISO',
-        standardNumber: 'ISO 712:2009',
-        titleFa: 'غلات و فرآورده‌های غلات - تعیین رطوبت (روش مرجع)',
-        titleEn: 'Cereals and cereal products - Determination of moisture content',
-        scopeAndMatrix: 'Grains and flours'
+        standardNumber: 'ISO 712-1:2024',
+        titleFa: 'غلات و فرآورده‌های غلات - تعیین رطوبت - بخش ۱: روش مرجع (جایگزین ISO 712:2009؛ بخش ۲ آون اتوماتیک ISO 712-2:2024 شامل ذرت و حبوبات نمی‌شود)',
+        titleEn: 'Cereals and cereal products - Determination of moisture content - Part 1: Reference method (Supersedes ISO 712:2009)',
+        scopeAndMatrix: 'Grains and flours (Part 2 excludes maize and pulses)'
       }
     ],
     alternativeMethods: [
@@ -646,13 +646,16 @@ export const FOOD_CHEMISTRY_TESTS_DATABASE: FoodChemistryTest[] = [
     alternativeMethods: [
       {
         methodId: 'fat-alt-gerber',
-        methodNameFa: 'روش بوتیرومتری ژربر برای لبنیات (Gerber Butyrometer Method)',
-        methodNameEn: 'Gerber Centrifugal Acid Digestion for Milk & Dairy',
-        principleFa: 'حل کردن پروتئین‌های شیر با اسید سولفوریک غلیظ (وزن مخصوص ۱.۸۲) در حضور ایزوآمیل الکل و جداسازی ستون چربی مایع با سانتریفیوژ در دمای ۶۵ درجه در بوتیرومتر مدرج.',
-        applicableMatrixes: ['شیر خام', 'شیر پاستوریزه و استریل', 'خامه', 'دوغ و ماست', 'پنیر'],
-        standardReferences: [{ organization: 'INSO', standardNumber: 'INSO 366', titleFa: 'شیر و فرآورده‌های آن - تعیین چربی به روش ژربر', titleEn: 'Milk and Milk Products - Determination of Fat Content by Gerber', scopeAndMatrix: 'Dairy' }],
-        advantagesFa: ['بسیار سریع (کمتر از ۱۵ دقیقه)', 'مناسب برای خط تولید و کنترل کیفیت آنلاین'],
-        limitationsFa: ['مخصوص ماتریس‌های لبنی مایع و نیمه‌جامد', 'خطرات کار با اسید سولفوریک داغ'],
+        methodNameFa: 'روش بوتیرومتری ژربر برای شیر غیرهموژنیزه (Gerber Butyrometer Method)',
+        methodNameEn: 'Gerber Centrifugal Acid Digestion for Non-Homogenized Milk',
+        principleFa: 'حل کردن پروتئین‌های شیر با اسید سولفوریک غلیظ (وزن مخصوص ۱.۸۲۰) در حضور ایزوآمیل الکل و جداسازی ستون چربی مایع با سانتریفیوژ در دمای ۶۵ درجه در بوتیرومتر مدرج (طبق ISO 19662:2018، فقط برای شیر غیرهموژنیزه).',
+        applicableMatrixes: ['شیر خام غیرهموژنیزه', 'شیر پاستوریزه غیرهموژنیزه', 'خامه و لبنیات غیرهموژنیزه (مطابق استاندارد اختصاصی ماتریس)'],
+        standardReferences: [
+          { organization: 'ISO', standardNumber: 'ISO 19662:2018', titleFa: 'شیر — تعیین مقدار چربی — روش ژربیر (مختص شیر غیرهموژنیزه)', titleEn: 'Milk — Determination of fat content — Gerber method (excludes homogenized milk)', scopeAndMatrix: 'Non-homogenized milk' },
+          { organization: 'INSO', standardNumber: 'INSO 366', titleFa: 'شیر و فرآورده‌های آن - تعیین چربی به روش ژربیر', titleEn: 'Milk and Milk Products - Determination of Fat Content by Gerber', scopeAndMatrix: 'Non-homogenized dairy' }
+        ],
+        advantagesFa: ['سریع (کمتر از ۱۵ دقیقه)', 'مناسب برای غربالگری شیر خام و پاستوریزه غیرهموژنیزه'],
+        limitationsFa: ['مطابق ISO 19662:2018 برای شیر هموژنیزه و UHT کاربرد ندارد؛ برای شیر هموژنیزه و UHT از روش مرجع وزنی ISO 23318:2022 (جایگزین ISO 1211:2010 منسوخ) استفاده شود', 'خطرات کار با اسید سولفوریک داغ'],
         analysisTime: '۱۵ دقیقه'
       }
     ],

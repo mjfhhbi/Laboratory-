@@ -186,6 +186,13 @@ export const CONFIDENCE_LEVEL_META: Record<ScientificConfidenceLevel, {
   }
 };
 
+export type StandardVersionStatus =
+  | 'Current'
+  | 'Withdrawn'
+  | 'Superseded'
+  | 'Under Review'
+  | 'Unverified';
+
 /**
  * Unified Scientific Source Entity
  */
@@ -200,6 +207,13 @@ export interface UnifiedScientificSource {
   year: string;                           // سال انتشار یا تصویب (مثلاً 1401 یا 2023)
   editionOrVersion?: string;              // نسخه، ویرایش یا نوبت تجدیدنظر (مثلاً تجدیدنظر چهارم)
   standardNumber?: string;                // شماره استاندارد در صورت وجود (INSO 2406, ISO 22000, AOAC 942.15)
+  standardStatus?: StandardVersionStatus; // وضعیت اعتبار فعلی استاندارد/منبع
+  replacedByStandard?: string;            // در صورت Superseded/Withdrawn، شماره استاندارد جایگزین
+  scopeFa?: string;                       // دامنه کاربرد و محدودیت‌های ماتریسی
+  allowedMatrices?: string[];             // ماتریس‌های مجاز استاندارد/روش
+  citedClauseOrTable?: string;            // بند یا جدول دقیق مورد استناد
+  lastReviewedDate?: string;              // تاریخ آخرین ممیزی/بررسی علمی (YYYY-MM-DD)
+  verificationEvidence?: string;          // شواهد پشتیبان وضعیت اعتبارسنجی
   doi?: string;                           // شناسه دیجیتال اشیاء در صورت وجود (DOI)
   isbn?: string;                          // شابک کتاب در صورت وجود (ISBN)
   publisher?: string;                     // ناشر یا منبع انتشار

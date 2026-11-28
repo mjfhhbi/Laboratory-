@@ -47,7 +47,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P305+P351+P338: در صورت تماس با چشم: چند دقیقه با احتیاط با آب فراوان شستشو دهید.'
       ],
       nfpaRating: { health: 3, flammability: 0, instability: 1, special: 'ALK' },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل ضخیم یا نئوپرن', 'عینک ایمنی گاگل مقاوم به پاشش شیمیایی', 'شیلد محافظ صورت در مقادیر بالا', 'روپوش پنبه‌ای آزمایشگاهی'],
@@ -55,23 +55,24 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         eyeContact: 'حداقل ۱۵ تا ۲۰ دقیقه با آب روان در ایستگاه دوش/چشم‌شوی شستشو داده و بلافاصله به پزشک مراجعه شود.',
         skinContact: 'لباس‌های آلوده فوراً خارج شده و پوست حداقل ۱۵ دقیقه با آب سرد فراوان شستشو داده شود.',
         inhalation: 'فرد مصدوم به هوای آزاد منتقل شود و استراحت کند.',
-        ingestion: 'هرگز مصدوم را وادار به استفراغ نکنید. در صورت هوشیاری به فرد آب بخورانید و فوراً با اورژانس تماس بگیرید.'
+        ingestion: 'دهان را با آب بشویید (بدون بلعیدن) و هرگز مصدوم را وادار به استفراغ نکنید. هیچ مایعی را بدون دستور مرکز سم‌شناسی/اورژانس نخورانید و فوراً به فوریت‌های پزشکی مراجعه کنید.'
       },
       handlingPrecautions: [
         'انحلال پرک‌های هیدروکسید سدیم در آب به شدت گرمازا (Exothermic) است.',
         'همیشه پرک‌ها را به آرامی به آب اضافه کنید و ظرف را در حمام خنک‌کننده نگه دارید.',
         'از ظروف شیشه‌ای پیرکس بوروسیلیکات مقاوم به شوک حرارتی استفاده شود.'
       ],
-      spillResponse: 'با احتیاط گرد و غبار ایجاد نشود، ماده جامد جمع‌آوری شود یا با محلول رقیق اسید استیک یا سیتریک اسید با احتیاط خنثی گردد.',
+      spillResponse: 'بدون ایجاد گردوغبار و با تجهیزات حفاظت فردی کامل، ماده جامد به صورت خشک یا با جاذب شیمیایی بی‌اثر (مخصوص بازها) جمع‌آوری و در ظرف پسماند خطرناک بسته‌بندی شود (بدون خنثی‌سازی مستقیم با اسید در کف آزمایشگاه).',
+      wasteDisposal: 'بقایای قلیایی خورنده مطابق دستورالعمل HSE و با برچسب پسماند قلیایی تحویل پیمانکار پسماند ویژه شود؛ از تخلیه در فاضلاب شهری خودداری گردد.',
       incompatibleWith: ['اسیدهای قوی', 'فلزات سبک نظیر آلومینیوم، روی و قلع (تولید گاز هیدروژن انفجاری)', 'حلال‌های کلره'],
       exothermicWarning: 'گرمادهی شدید هنگام انحلال با آب مقطر'
     },
     sdsReference: {
-      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem Compound',
+      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem Compound (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 106498 (EC No. 215-185-5)',
       revisionDate: '2025-06-15',
-      verified: true,
-      safetyDisclaimer: 'بر اساس برگه اطلاعات ایمنی رسمی مرک و سازمان بین‌المللی ایمنی مواد شیمیایی (ICSC 0360).'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی ایمنی است؛ پیش از کار عملی حتماً با برگه SDS رسمی سازنده روی ظرف معرف تطبیق داده شود.'
     },
     associatedExperiments: [
       {
@@ -99,6 +100,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 1500, unit: 'g', location: 'کابینت نگهداری بازها - قفسه B1', minAlertLevel: 300 },
     notes: 'ماده اولیه اصلی تهیه محلول‌های تیترانت ۰.۱N و ۰.۰۱N در کنترل کیفیت صنایع غذایی.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -142,7 +144,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P305+P351+P338: در صورت تماس با چشم: دقایقی با احتیاط با آب شستشو دهید.'
       ],
       nfpaRating: { health: 3, flammability: 0, instability: 1, special: 'ACID' },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش بوتیل یا نیتریل ضخیم آزمایشگاهی', 'عینک گاگل ضد پاشش اسیدی', 'ماسک تنفسی با فیلتر بخارات اسیدی (Acid Gas Cartridge)', 'کار الزامی در هود شیمیایی'],
@@ -157,16 +159,17 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'اسید به آب افزوده شود، نه آب به اسید!',
         'از پیپت کردن با دهان اکیداً خودداری شود؛ فقط از پیپت‌پرکن (پوار) استاندارد استفاده گردد.'
       ],
-      spillResponse: 'با بی‌کربنات سدیم (جوش شیرین) یا پودر آهک به آرامی خنثی شده و با خاک دیاتومه یا پد جاذب اسید جمع‌آوری شود.',
+      spillResponse: 'تخلیه افراد غیرمسئول، تهویه کامل محل و مهار نشت با جاذب معدنی بی‌اثر یا کیت تخصصی اسید (Spill Kit)؛ از خنثی‌سازی مستقیم روی سطح بدون کیت و PPE تخصصی خودداری شود.',
+      wasteDisposal: 'پسماند اسیدی در ظرف مقاوم در برابر خوردگی با برچسب اسید معدنی جمع‌آوری و توسط واحد HSE امحاء شود.',
       incompatibleWith: ['بازها و آمین‌ها', 'فلزات (تولید گاز هیدروژن مشتعل‌شونده)', 'پرمنگنات‌ها و پرکلرات‌ها (تولید گاز سمی کلر Cl2)'],
       exothermicWarning: 'گرمادهی متوسط در رقت‌سازی با آب'
     },
     sdsReference: {
-      publisherOrSource: 'Merck Millipore Safety Data Sheet / PubChem',
+      publisherOrSource: 'Merck Millipore Safety Data Sheet / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 100317 (EC No. 231-595-7)',
       revisionDate: '2025-08-10',
-      verified: true,
-      safetyDisclaimer: 'بر مبنای استاندارد سیستم هماهنگ جهانی (GHS) و NIOSH Pocket Guide.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی بر پایه GHS؛ پیش از مصرف با برگه SDS رسمی سازنده مطابقت داده شود.'
     },
     associatedExperiments: [
       {
@@ -194,6 +197,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 2500, unit: 'mL', location: 'کابینت ضد اسید زیر هود - قفسه A1', minAlertLevel: 500 },
     notes: 'مایع بی‌رنگ تا زرد بسیار کم‌رنگ با بوی تند و زننده دودزا.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -235,7 +239,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P303+P361+P353: تماس با پوست: فورا تمام لباس‌های آلوده خارج شده و با آب فراوان شسته شود.'
       ],
       nfpaRating: { health: 3, flammability: 0, instability: 2, special: 'W' },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش ضخیم نئوپرن/بوتیل', 'عینک محافظ دوجداره + شیلد صورت', 'پیش‌بند لاستیکی مقاوم به اسید', 'هود اختصاصی اسید'],
@@ -250,21 +254,22 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'همیشه اسید را با دقت و قطره‌قطره در راستای دیواره ظرف به آب اضافه کنید.',
         'دمای محلول حین رقت‌سازی ممکن است از ۸۰ درجه سانتی‌گراد فراتر رود؛ از حمام یخ استفاده شود.'
       ],
-      spillResponse: 'با پودر خنثی‌کننده تجاری اسید یا مخلوط سدیم بی‌کربنات/خاکستر خنثی شده و با مواد غیرآلی جمع‌آوری شود.',
+      spillResponse: 'هرگز روی اسید سولفوریک غلیظ آب نریزید. با جاذب معدنی غیرآلی نظیر ورمیکولیت یا کیت تخصصی جمع‌آوری و جهت دفع ایمن به HSE تحویل شود (از خنثی‌سازی مستقیم روی کف آزمایشگاه خودداری شود).',
+      wasteDisposal: 'پسماند اسید سولفوریک پس از سرد شدن در ظروف مقاوم شیمیایی با برچسب پسماند اسیدی خورنده جمع‌آوری و توسط پیمانکار مجاز امحاء شود.',
       incompatibleWith: ['آب (واکنش گرمازای مهیب در مقادیر کم آب)', 'ترکیبات آلی و قندها (آب‌گیری شدید و تبدیل به کربن)', 'بازهای قوی', 'فلزات'],
       exothermicWarning: 'واکنش فوق‌العاده گرمازا با آب همراه با افزایش آنی دما'
     },
     sdsReference: {
-      publisherOrSource: 'Merck KGaA Safety Data Sheet / Sigma-Aldrich',
+      publisherOrSource: 'Merck KGaA Safety Data Sheet / Sigma-Aldrich (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 100731 (CAS 7664-93-9)',
       revisionDate: '2025-09-01',
-      verified: true,
-      safetyDisclaimer: 'برگرفته از اسناد معتبر انجمن سلطنتی شیمی (RSC) و مرک.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی بر پایه SDS مرک؛ پیش از مصرف با SDS رسمی تولیدکننده روی ظرف تطبیق داده شود.'
     },
     associatedExperiments: [
       {
         experimentName: 'سنجش چربی شیر و فرآورده‌های شیری به روش ژربر (Gerber Method)',
-        standardCode: 'INSO 366 / ISO 2446',
+        standardCode: 'ISO 19662:2018 (جایگزین ISO 2446) / INSO 366',
         role: 'digestive_acid',
         rolePersian: 'اسید ژربر با دانسیته ۱.۸۲ تا ۱.۸۲۵ جهت هضم پروتئین‌های شیر و آزادسازی گلبول‌های چربی',
         notes: 'دقت بسیار بالا در پیپت کردن ۱۰ میلی‌لیتر اسید با پیپت خودکار ژربر'
@@ -280,12 +285,13 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 3000, unit: 'mL', location: 'کابینت اختصاصی ضد اسید - طبقه زیرین B2', minAlertLevel: 1000 },
     notes: 'مایع روغنی، بی‌رنگ، بسیار سنگین و چگال با قدرت دهیدراتاسیون فوق‌العاده بالا.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
     id: 'reagent-phenolphthalein-04',
-    name: 'شناساگر فنل‌فتالئین (محلول معرف ۱٪)',
-    englishName: 'Phenolphthalein Indicator 1%',
+    name: 'شناساگر فنل‌فتالئین (پودر خالص / پایه محلول ۱٪ اتانولی)',
+    englishName: 'Phenolphthalein Powder (for 1% Ethanolic Indicator Solution)',
     scientificName: '3,3-Bis(4-hydroxyphenyl)-2-benzofuran-1(3H)-one',
     chemicalFormula: 'C20H14O4',
     casNumber: '77-09-8',
@@ -302,7 +308,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
       hygroscopic: false,
       flammableCabinetRequired: false,
       desiccatorRequired: false,
-      specialNotes: 'در شیشه کهربایی کدر و دور از تابش مستقیم خورشید نگهداری شود. محلول ۱٪ در اتانول ۹۵٪ تهیه می‌شود.'
+      specialNotes: 'پودر خالص در شیشه کهربایی نگهداری می‌شود؛ توجه مهم: محلول آماده‌شده ۱٪ در اتانول قابل اشتعال بوده و نیازمند برچسب GHS02 و نگهداری در کابینت ضدحریق است.'
     },
     preparationDate: '2026-01-20',
     expiryDate: '2030-01-20',
@@ -311,8 +317,9 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
       ghsPictograms: ['GHS08'],
       signalWord: 'Danger',
       hazardStatements: [
-        'H350: ممکن است سبب ایجاد سرطان شود (در مقادیر بالا و مصارف خوراکی دارویی قدیمی).',
-        'H341: مشکوک به ایجاد جهش ژنتیکی.'
+        'H350: ممکن است سبب ایجاد سرطان شود.',
+        'H341: مشکوک به ایجاد جهش ژنتیکی.',
+        'H361f: مشکوک به آسیب به باروری (در فرم محلول اتانولی خطرات H225/H319 حلال نیز اضافه می‌شود).'
       ],
       precautionaryStatements: [
         'P201: قبل از استفاده، دستورالعمل‌های اختصاصی را مطالعه کنید.',
@@ -320,7 +327,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P308+P313: در صورت قرار گرفتن در معرض، پیگیری پزشکی انجام شود.'
       ],
       nfpaRating: { health: 2, flammability: 1, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل یکبار مصرف', 'عینک ایمنی', 'روپوش کار'],
@@ -332,18 +339,19 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
       },
       handlingPrecautions: [
         'از استنشاق پودر خشک هنگام توزین خودداری شود.',
-        'محلول الکلی به دلیل وجود اتانول قابل اشتعال است.'
+        'محلول ۱٪ آماده به دلیل پایه اتانولی شدیداً قابل اشتعال است (GHS02) و باید دور از جرقه نگهداری شود.'
       ],
-      spillResponse: 'پودر با دستمال مرطوب جمع‌آوری شود؛ محلول ریخته شده با پد جاذب جمع و در سطل پسماند شیمیایی تخلیه گردد.',
+      spillResponse: 'پودر با دستمال مرطوب بدون ایجاد گردوغبار جمع‌آوری شود؛ محلول ریخته شده با پد جاذب جمع و در ظروف پسماند شیمیایی تخلیه گردد.',
+      wasteDisposal: 'به عنوان پسماند شیمیایی حاوی ماده مشکوک به سرطان‌زایی (CMR) و حلال آلی در ظرف مخصوص HSE دفع شود.',
       incompatibleWith: ['اکسیدکننده‌های بسیار قوی'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck KGaA / ECHA REACH Registered Substance',
+      publisherOrSource: 'Merck KGaA / ECHA REACH Registered Substance (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 107233 (EC No. 201-004-7)',
       revisionDate: '2025-05-20',
-      verified: true,
-      safetyDisclaimer: 'بر اساس آخرین رده‌بندی ECHA و IARC.'
+      verified: false,
+      safetyDisclaimer: 'اطلاعات مربوط به پودر خالص CAS 77-09-8 است؛ برای محلول اتانولی برگه SDS محلول بررسی شود.'
     },
     associatedExperiments: [
       {
@@ -364,6 +372,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 250, unit: 'g', location: 'کابینت شناساگرها - قفسه C1', minAlertLevel: 50 },
     notes: 'پودر سفید تا کرم بسیار روشن؛ حلالیت در اتانول عالی و در آب بسیار کم.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -405,7 +414,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P305+P351+P338: در صورت تماس با چشم با احتیاط با آب شسته شود.'
       ],
       nfpaRating: { health: 2, flammability: 0, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل', 'عینک محافظ چشم', 'روپوش کار'],
@@ -416,16 +425,17 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         ingestion: 'دهان شسته شود؛ فورا به مرکز درمان مسمومیت ارجاع شود.'
       },
       handlingPrecautions: ['از ریختن پسماندهای حاوی مس در فاضلاب شهری اجتناب کنید (جمع‌آوری در گالن پسماند فلزات سنگین).'],
-      spillResponse: 'کریستال‌ها به صورت خشک جاروب شده و در ظرف پسماند خطرناک فلزات سنگین بسته‌بندی گردد.',
+      spillResponse: 'کریستال‌ها به صورت خشک جمع‌آوری شده و در ظرف پسماند خطرناک فلزات سنگین بسته‌بندی گردد.',
+      wasteDisposal: 'پسماند فلز سنگین (Cu) شدیداً سمی برای آبزیان است؛ در گالن پسماند فلزات سنگین تحویل پیمانکار مجاز شود.',
       incompatibleWith: ['استیلن', 'آهن و منیزیم فلزی', 'عوامل احیاکننده قوی'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck Millipore SDS / PubChem',
+      publisherOrSource: 'Merck Millipore SDS / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 102790 (EC No. 231-847-6)',
       revisionDate: '2025-07-12',
-      verified: true,
-      safetyDisclaimer: 'منطبق بر ضوابط مدیریت پسماندهای حاوی فلزات سنگین EPA و سازمان حفاظت محیط زیست.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی؛ پیش از استفاده با SDS رسمی تولیدکننده روی ظرف تطبیق داده شود.'
     },
     associatedExperiments: [
       {
@@ -446,6 +456,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 1000, unit: 'g', location: 'کابینت نمک‌های معدنی - قفسه D2', minAlertLevel: 200 },
     notes: 'کریستال‌های آبی لاجوردی درخشان بسیار مشخص و پایدار.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -479,7 +490,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
       hazardStatements: ['ماده بر اساس معیارهای GHS به عنوان ماده خطرناک طبقه‌بندی نمی‌شود.'],
       precautionaryStatements: ['P262: از تماس با چشم و پوست پرهیز شود.'],
       nfpaRating: { health: 0, flammability: 1, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش آزمایشگاهی', 'عینک ایمنی عمومی', 'روپوش کار'],
@@ -487,19 +498,20 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         eyeContact: 'با آب شستشو داده شود.',
         skinContact: 'با آب و صابون شسته شود.',
         inhalation: 'استنشاق هوای آزاد.',
-        ingestion: 'نوشیدن آب در صورت بروز ناراحتی.'
+        ingestion: 'دهان با آب شسته شود و در صورت بروز علائم با مرکز کنترل مسمومیت/پزشک مشورت گردد.'
       },
       handlingPrecautions: ['رعایت بهداشت عمومی کار در آزمایشگاه.'],
-      spillResponse: 'با جاروب دستی جمع‌آوری و با آب تمیز شود.',
+      spillResponse: 'با جاروب دستی خشک جمع‌آوری و با آب تمیز شود.',
+      wasteDisposal: 'طبق ضوابط پسماند آزمایشگاه (برای محلول فهلینگ B حاوی قلیا پس از خنثی‌سازی کنترل‌شده یا تحویل به پسماند قلیایی) دفع شود.',
       incompatibleWith: ['اکسیدکننده‌های قوی'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck KGaA SDS / PubChem',
+      publisherOrSource: 'Merck KGaA SDS / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 108087 (EC No. 206-156-8)',
       revisionDate: '2025-04-18',
-      verified: true,
-      safetyDisclaimer: 'نمک بدون سمیت حاد، بی‌خطر در شرایط معمول آزمایشگاهی.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی ایمنی؛ در محلول فهلینگ B خطرات سود سوزآور (NaOH) حاکم است.'
     },
     associatedExperiments: [
       {
@@ -513,6 +525,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 1000, unit: 'g', location: 'کابینت نمک‌های آلی - قفسه D1', minAlertLevel: 200 },
     notes: 'کریستال‌های شفاف بی‌رنگ، پایدار و محلول در آب.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -557,30 +570,31 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P302+P352: در صورت تماس با پوست با آب و صابون فراوان شسته شود.'
       ],
       nfpaRating: { health: 3, flammability: 0, instability: 0, special: 'OX' },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل', 'عینک محافظ', 'ماسک تنفسی با فیلتر هالوژن‌ها در صورت کار خارج از هود'],
       firstAid: {
         eyeContact: 'شستشوی چشم با آب روان به مدت ۱۵ دقیقه و مراجعه به پزشک.',
-        skinContact: 'شستشو با محلول رقیق سدیم تیوسولفات جهت بی‌رنگ کردن لکه ید و سپس آب و صابون.',
+        skinContact: 'شستشوی فوری با آب فراوان و صابون و خارج کردن لباس آلوده طبق SDS.',
         inhalation: 'انتقال به هوای آزاد.',
-        ingestion: 'دادن محلول نشاسته یا تیوسولفات سدیم خوراکی و مراجعه به اورژانس.'
+        ingestion: 'دهان با آب شسته شود؛ وادار به استفراغ نشود و بدون نظر پزشک/مرکز سم‌شناسی مایع خوراکی داده نشود؛ انتقال فوری به اورژانس.'
       },
       handlingPrecautions: [
         'برای حل کردن ید در آب، الزامی است از پتاسیم یدید (KI) استفاده شود تا کمپلکس محلول تری‌یدید I3(-) تشکیل گردد.',
         'روی ترازوهای فلزی وزن نشود زیرا بخارات آن سبب زنگ‌زدگی فوری فلزات می‌شود.'
       ],
-      spillResponse: 'محلول تیوسولفات سدیم روی لکه‌های ریخته شده اسپری شود تا ید احیا و بی‌رنگ گردد، سپس با دستمال پاک شود.',
+      spillResponse: 'کارکنان با PPE و در تهویه مناسب، کریستال‌های ید را با جاذب بی‌اثر جمع‌آوری و در ظرف دربسته مقاوم در برابر هالوژن‌ها نگهداری کنند.',
+      wasteDisposal: 'پسماندهای حاوی ید و هالوژن‌ها شدیداً برای آبزیان سمی هستند؛ در ظرف پسماند هالوژنه تحویل HSE شود.',
       incompatibleWith: ['آمونیاک (تولید تری‌یدید نیتروژن NI3 به شدت انفجاری تماسی!)', 'فلزات پودری', 'مواد احیاکننده قوی'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem',
+      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 104761 (EC No. 231-442-4)',
       revisionDate: '2025-08-15',
-      verified: true,
-      safetyDisclaimer: 'مطابق الزامات ایمنی ترکیبات هالوژنه ICSC 0167.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی ایمنی؛ پیش از کار عملی حتماً با SDS رسمی سازنده تطبیق داده شود.'
     },
     associatedExperiments: [
       {
@@ -601,6 +615,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 500, unit: 'g', location: 'کابینت مواد اکسیدکننده/هالوژن - قفسه C2', minAlertLevel: 100 },
     notes: 'پولک‌های تیره خاکستری متمایل به بنفش براق با جلای فلزی و بوی نافذ کلر/ید.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -635,7 +650,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
       hazardStatements: ['ماده غیرخطرناک طبق طبقه‌بندی GHS.'],
       precautionaryStatements: ['P262: از تماس با چشم‌ها خودداری شود.'],
       nfpaRating: { health: 1, flammability: 0, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش لاتکس/نیتریل', 'عینک ایمنی', 'روپوش کار'],
@@ -643,24 +658,25 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         eyeContact: 'شستشو با آب روان.',
         skinContact: 'شستشو با آب و صابون.',
         inhalation: 'هوای تازه.',
-        ingestion: 'نوشیدن آب.'
+        ingestion: 'دهان با آب شسته شود و در صورت بلع مقدار قابل توجه به پزشک مراجعه گردد.'
       },
       handlingPrecautions: ['محلول آبی تازه تهیه شود یا فاکتور آن هفتگی با پتاسیم دی‌کرومات یا پتاسیم یدات بررسی گردد.'],
       spillResponse: 'جاروب خشک و شستشوی محل با آب.',
+      wasteDisposal: 'محلول‌های مصرف‌شده تیتراسیون یدومتری (در صورت وجود حلال آلی یا فلزات) تفکیک و طبق ضوابط HSE دفع شوند.',
       incompatibleWith: ['اسیدهای قوی (تجزیه و آزادسازی رسوب کلوئیدی زرد گوگرد و گاز محرک SO2)', 'اکسیدکننده‌های قوی'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem',
+      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 106516 (EC No. 231-867-5)',
       revisionDate: '2025-06-01',
-      verified: true,
-      safetyDisclaimer: 'نمک پایدار و بی‌خطر با کاربرد وسیع در یدومتری صنایع غذایی.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی؛ پیش از استفاده برگه SDS سازنده بررسی شود.'
     },
     associatedExperiments: [
       {
         experimentName: 'تعیین عدد پراکسید (Peroxide Value - PV) در روغن‌ها، چربی‌ها و چیپس/آجیل',
-        standardCode: 'INSO 4179 / AOCS Cd 8b-90 / ISO 3960',
+        standardCode: 'ISO 3960 / AOAC 965.33 / INSO 4179',
         role: 'titrant',
         rolePersian: 'تیترانت اصلی یدومتری (محلول ۰.۰۱ یا ۰.۰۰۲ نرمال سدیم تیوسولفات)',
         notes: 'تیتراسیون ید آزاد شده از هیدروپراکسیدها در مجاورت شناساگر چسب نشاسته'
@@ -676,6 +692,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 1500, unit: 'g', location: 'کابینت نمک‌ها - قفسه B3', minAlertLevel: 250 },
     notes: 'کریستال‌های منشوری شفاف و بی‌رنگ، محلول در آب، فاقد بوی خاص.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -720,13 +737,13 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P280: استفاده از دستکش و عینک محافظ.'
       ],
       nfpaRating: { health: 2, flammability: 0, instability: 0, special: 'OX' },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل', 'عینک ایمنی گاگل', 'روپوش کار'],
       firstAid: {
         eyeContact: 'شستشوی چشم با مقادیر فراوان آب به مدت حداقل ۱۵ دقیقه.',
-        skinContact: 'شستشو با آب فراوان (لکه‌های قهوه‌ای رنگ دی‌اکسید منگنز با محلول رقیق اسید اگزالیک یا بی‌سولفیت سدیم پاک می‌شوند).',
+        skinContact: 'شستشوی کامل پوست با آب فراوان (از مالش مواد خورنده یا کاهنده قوی روی پوست آسیب‌دیده پرهیز شود).',
         inhalation: 'هوای تازه و استراحت.',
         ingestion: 'شستشوی دهان و مراجعه فوری به پزشک.'
       },
@@ -734,16 +751,17 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'تماس پرمنگنات جامد با گلیسرین یا اسید سولفوریک غلیظ سبب اشتعال خودبه‌خودی و انفجار می‌گردد.',
         'محلول استاندارد پرمنگنات باید در بطری شیشه‌ای قهوه‌ای تیره (کهربایی) و دور از نور نگهداری شود.'
       ],
-      spillResponse: 'با محلول رقیق بی‌سولفیت سدیم یا پراکسید هیدروژن اسیدی خنثی شده و با پد غیرآلی جمع‌آوری شود.',
+      spillResponse: 'دور نگه داشتن از مواد آلی و قابل اشتعال؛ جمع‌آوری مکانیکی خشک با ابزار غیرآلی یا جاذب معدنی غیرقابل اشتعال و تحویل به بخش HSE بدون انجام واکنش شیمیایی میدانی.',
+      wasteDisposal: 'اکسیدکننده قوی و خطرناک برای محیط زیست آبی؛ جمع‌آوری در ظروف پسماند اکسیدکننده/منگنز و امحاء توسط پیمانکار مجاز HSE.',
       incompatibleWith: ['گلیسرین', 'الکل‌ها', 'اسید سولفوریک غلیظ (تشکیل انیدرید منگنز هفت Mn2O7 انفجاری)', 'مواد کاهنده قوی'],
       exothermicWarning: 'واکنش گرمازا و خطرناک با مواد آلی غلیظ'
     },
     sdsReference: {
-      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem',
+      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 105082 (EC No. 231-760-3)',
       revisionDate: '2025-07-25',
-      verified: true,
-      safetyDisclaimer: 'بر اساس SDS رسمی مرک و آژانس مواد شیمیایی اروپا (ECHA).'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی بر پایه SDS مرک و ECHA؛ پیش از مصرف با برگه SDS سازنده تطبیق داده شود.'
     },
     associatedExperiments: [
       {
@@ -764,6 +782,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 500, unit: 'g', location: 'کابینت اختصاصی مواد اکسیدکننده - قفسه E1', minAlertLevel: 100 },
     notes: 'کریستال‌های سوزنی‌شکل ارغوانی تیره و بنفش متالیک با قدرت اکسیداسیون بسیار بالا.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -806,30 +825,31 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P305+P351+P338: در صورت تماس با چشم با احتیاط با آب شسته شود.'
       ],
       nfpaRating: { health: 3, flammability: 0, instability: 0, special: 'OX' },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل', 'عینک محافظ چشم', 'روپوش کار'],
       firstAid: {
         eyeContact: 'شستشوی چشم با آب فراوان به مدت حداقل ۱۵ دقیقه و مراجعه به چشم‌پزشک.',
-        skinContact: 'شستشو با آب فراوان و محلول رقیق نمک طعام (NaCl) برای تشکیل رسوب غیرسمی کلرید نقره.',
+        skinContact: 'شستشوی فوری پوست با آب فراوان و صابون و درآوردن لباس آلوده.',
         inhalation: 'هوای تازه و استراحت.',
-        ingestion: 'نوشیدن آب نمک ملایم جهت رسوب دادن نقره به شکل AgCl و مراجعه فوری به پزشک.'
+        ingestion: 'دهان با آب شسته شود؛ وادار به استفراغ نشود و بدون تجویز پزشک/مرکز سم‌شناسی مایع یا نمک خوراکی داده نشود؛ انتقال فوری به اورژانس.'
       },
       handlingPrecautions: [
         'تماس محلول با پوست در اثر نور خورشید لکه‌های قهوه‌ای/سیاه نقره فلزی بر جای می‌گذارد که روزها پاک نمی‌شود.',
         'پسماندهای نقره گران‌بها و سمی هستند؛ باید در ظرف پسماند نقره برای بازیافت جمع‌آوری گردند.'
       ],
-      spillResponse: 'محل با محلول نمک طعام (NaCl) شسته شود تا نقره به صورت کلرید نقره رسوب کند و سپس جمع‌آوری شود.',
+      spillResponse: 'بدون ایجاد گردوغبار و با جاذب معدنی غیرقابل اشتعال جمع‌آوری شده و در ظرف پسماند اختصاصی نقره نگهداری شود (از رهاسازی در فاضلاب جلوگیری شود).',
+      wasteDisposal: 'جمع‌آوری در گالن پسماند ترکیبات نقره (امکان رسوب‌دهی کنترل‌شده AgCl یا بازیابی در واحد تصفیه پسماند مجاز HSE).',
       incompatibleWith: ['اتانول در محیط اسیدی (تشکیل فومینات نقره به شدت انفجاری!)', 'آمونیاک غلیظ (تشکیل نقره انفجاری در اثر تبخیر)', 'مواد کاهنده'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck Millipore SDS / PubChem',
+      publisherOrSource: 'Merck Millipore SDS / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 101512 (EC No. 231-853-9)',
       revisionDate: '2025-08-01',
-      verified: true,
-      safetyDisclaimer: 'بر مبنای استانداردهای بین‌المللی متدولوژی آرژانتومتری و SDS مرک.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی؛ پیش از استفاده با SDS رسمی سازنده روی ظرف تطبیق داده شود.'
     },
     associatedExperiments: [
       {
@@ -850,6 +870,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 250, unit: 'g', location: 'کابینت قفل‌دار مواد گران‌قیمت/حساس به نور - قفسه F1', minAlertLevel: 50 },
     notes: 'کریستال‌های بی‌رنگ، شفاف و براق، سنگین و بدون بو.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -892,7 +913,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P280: الزام دستکش محافظ و عینک ایمنی.'
       ],
       nfpaRating: { health: 3, flammability: 0, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل ضخیم', 'عینک محافظ چشم', 'روپوش کار', 'ماسک ضد گردوغبار هپا حین توزین'],
@@ -903,16 +924,17 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         ingestion: 'مراجعه فوری به مرکز فوریت‌های پزشکی.'
       },
       handlingPrecautions: ['از ایجاد گرد و غبار پودر خشک پرهیز شود؛ ترجیحاً محلول ۵٪ آماده با رعایت ایمنی استفاده گردد.'],
-      spillResponse: 'پسماندهای حاوی کروم ۶ ظرفیتی باید ابتدا با بی‌سولفیت به کروم ۳ کاهیده و سپس رسوب داده شوند.',
+      spillResponse: 'از جاروب خشک معمولی پرهیز شود؛ با جاروبرقی دارای فیلتر HEPA یا دستمال مرطوب با تجهیزات حفاظتی جمع‌آوری و در ظرف پسماند ویژه قرار گیرد.',
+      wasteDisposal: 'ترکیبات کروم شش‌ظرفیتی (Cr VI) جزو پسماندهای ویژه سرطان‌زا هستند؛ در گالن مجزا جمع‌آوری شده و کاهش شیمیایی یا دفع صرفاً توسط تیم تخصصی HSE انجام شود.',
       incompatibleWith: ['مواد کاهنده قوی', 'حلال‌های آلی قابل اشتعال'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck KGaA Safety Data Sheet / ECHA REACH SVHC',
+      publisherOrSource: 'Merck KGaA Safety Data Sheet / ECHA REACH SVHC (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 104952 (EC No. 232-140-5)',
       revisionDate: '2025-05-15',
-      verified: true,
-      safetyDisclaimer: 'ترکیب حاوی کروم ۶ ظرفیتی؛ ملزم به رعایت پروتکل‌های کار با مواد با هشدار ویژه ECHA.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی؛ ترکیب حاوی کروم ۶ ظرفیتی است و باید دقیقاً مطابق SDS رسمی و دستورالعمل مواد CMR به کار رود.'
     },
     associatedExperiments: [
       {
@@ -926,6 +948,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 250, unit: 'g', location: 'کابینت اختصاصی فلزات سنگین/کروم - قفسه F2', minAlertLevel: 50 },
     notes: 'پودر کریستالی به رنگ زرد لیمویی روشن و بسیار پایدار.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -966,7 +989,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P305+P351+P338: در صورت تماس با چشم با احتیاط با آب شستشو داده شود.'
       ],
       nfpaRating: { health: 1, flammability: 3, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل', 'عینک محافظ چشم', 'روپوش کار'],
@@ -974,19 +997,20 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         eyeContact: 'شستشو با آب به مدت ۱۰ دقیقه.',
         skinContact: 'شستشو با آب و صابون.',
         inhalation: 'هوای تازه.',
-        ingestion: 'دهان شسته شود.'
+        ingestion: 'دهان شسته شود و در صورت بلع قابل توجه با مرکز مسمومیت/پزشک تماس گرفته شود.'
       },
       handlingPrecautions: ['از کار در مجاورت شعله چراغ بونزن یا هیترهای برقی غیرضدجرقه اکیداً اجتناب شود.'],
       spillResponse: 'منابع احتراق خاموش شوند؛ با پدهای جاذب حلال جمع‌آوری گردد.',
+      wasteDisposal: 'حلال‌های آلی قابل اشتعال در ظروف پسماند حلال‌های غیرهالوژنه با اتصال زمین مناسب جمع‌آوری و دفع شوند.',
       incompatibleWith: ['اکسیدکننده‌های قوی', 'فلزات قلیایی', 'پراکسیدها'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck Millipore SDS / PubChem',
+      publisherOrSource: 'Merck Millipore SDS / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 100971 (EC No. 200-578-6)',
       revisionDate: '2025-06-20',
-      verified: true,
-      safetyDisclaimer: 'بر اساس آخرین استانداردهای NFPA 30 و OSHA Flammable Liquids.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی ایمنی حریق؛ پیش از مصرف با برگه SDS سازنده مطابقت داده شود.'
     },
     associatedExperiments: [
       {
@@ -1014,6 +1038,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 5000, unit: 'mL', location: 'کابینت ضد حریق و انفجار - طبقه بالا S1', minAlertLevel: 1000 },
     notes: 'مایع زلال و شفاف با بوی مطبوع مشخص، اختلاط‌پذیر با آب در تمام نسبت‌ها.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -1057,7 +1082,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P301+P310: در صورت بلع فورا با مرکز سم‌شناسی تماس گرفته شود. استفراغ ایجاد نشود!'
       ],
       nfpaRating: { health: 1, flammability: 4, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل مقاوم به حلال‌های هیدروکربنی', 'عینک گاگل ضد حلال', 'هود با استاندارد ضدانفجار (Explosion Proof)'],
@@ -1072,15 +1097,16 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'از هیترهای المنتی باز استفاده نشود؛ فقط حمام آب گرم بن‌ماری ترموستاتیک.'
       ],
       spillResponse: 'قطع فوری تمام منابع برق و جرقه؛ جمع‌آوری با پودر یا پدهای جاذب حلال‌های غیرقطبی.',
+      wasteDisposal: 'حلال فوق‌العاده اشتعال‌پذیر و سمی برای آبزیان؛ در گالن پسماند هیدروکربنی ضدانفجار نگهداری و تحویل HSE شود.',
       incompatibleWith: ['اکسیدکننده‌های قوی', 'هالوژن‌ها'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck Millipore SDS / PubChem',
+      publisherOrSource: 'Merck Millipore SDS / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 101775 (EC No. 931-254-9)',
       revisionDate: '2025-07-30',
-      verified: true,
-      safetyDisclaimer: 'منطبق بر استانداردهای استخراج لیپیدها در آزمون‌های کنترل کیفیت AOAC و ISO.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی؛ پیش از استفاده برگه SDS سازنده روی بطری بررسی شود.'
     },
     associatedExperiments: [
       {
@@ -1094,6 +1120,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 4000, unit: 'mL', location: 'کابینت ضد حریق حلال‌های آلی - طبقه وسط S2', minAlertLevel: 1000 },
     notes: 'مایع شفاف فرار و فرابین با بوی بنزین مانند ملایم.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -1128,7 +1155,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
       hazardStatements: ['ماده غیرخطرناک طبق ضوابط سیستم هماهنگ جهانی GHS.'],
       precautionaryStatements: ['P262: از تماس با چشم‌ها خودداری شود.'],
       nfpaRating: { health: 1, flammability: 0, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش آزمایشگاهی', 'عینک محافظ', 'روپوش کار'],
@@ -1136,19 +1163,20 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         eyeContact: 'شستشو با آب روان.',
         skinContact: 'شستشو با آب و صابون.',
         inhalation: 'هوای تازه.',
-        ingestion: 'نوشیدن آب.'
+        ingestion: 'دهان با آب شسته شود و در صورت بروز علائم با پزشک مشورت شود.'
       },
       handlingPrecautions: ['به عنوان استاندارد اولیه، خلوص و عدم آلودگی آن بالاترین اولویت را دارد.'],
       spillResponse: 'جاروب خشک و تمیز کردن سطح.',
+      wasteDisposal: 'دفع طبق ضوابط پسماند آزمایشگاهی (محلول استاندارد فاقد فلزات سنگین).',
       incompatibleWith: ['اکسیدکننده‌های قوی'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'NIST / Merck KGaA Safety Data Sheet',
+      publisherOrSource: 'NIST / Merck KGaA Safety Data Sheet (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 104886 (EC No. 212-889-4)',
       revisionDate: '2025-04-10',
-      verified: true,
-      safetyDisclaimer: 'استاندارد اولیه مرجع متولوژی شیمیایی با قابلیت ردیابی NIST (Traceable to SRM 84k).'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی؛ پیش از استفاده با گواهی آنالیز و SDS رسمی سازنده مطابقت داده شود.'
     },
     associatedExperiments: [
       {
@@ -1169,6 +1197,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 500, unit: 'g', location: 'کابینت استانداردهای اولیه (Primary Standards) - قفسه A0', minAlertLevel: 100 },
     notes: 'پودر کریستالی سفید و براق بسیار پایدار، بدون آب تبلور، غیرجاذب رطوبت.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -1210,32 +1239,33 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
         'P305+P351+P338: در صورت تماس با چشم با احتیاط با آب شستشو داده شود.'
       ],
       nfpaRating: { health: 3, flammability: 2, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
       ppeRequired: ['دستکش نیتریل یا بوتیل', 'عینک محافظ چشم', 'هود فعال با بوی زننده تند سرکه‌ای'],
       firstAid: {
         eyeContact: 'شستشوی چشم‌ها با آب فراوان به مدت ۱۵ دقیقه و مراجعه به پزشک.',
-        skinContact: 'شستشوی پوست با آب و صابون.',
+        skinContact: 'شستشوی فوری پوست با آب فراوان و درآوردن لباس آلوده.',
         inhalation: 'هوای تازه و استراحت.',
-        ingestion: 'دهان شسته شود؛ از استفراغ خودداری گردد.'
+        ingestion: 'دهان با آب شسته شود؛ از استفراغ خودداری گردد و فوراً به اورژانس مراجعه شود.'
       },
       handlingPrecautions: ['بخارات اسید استیک به شدت اشک‌آور و سوزاننده مخاط بینی هستند؛ حتماً در زیر هود کار شود.'],
-      spillResponse: 'خنثی‌سازی با محلول بی‌کربنات سدیم و جمع‌آوری با پد جاذب.',
+      spillResponse: 'تهویه، حذف منابع جرقه و جمع‌آوری با جاذب بی‌اثر اسیدی یا کیت تخصصی اسید بدون تخلیه در فاضلاب.',
+      wasteDisposal: 'جمع‌آوری در ظرف پسماند اسیدهای آلی قابل اشتعال با برچسب HSE.',
       incompatibleWith: ['بازهای قوی', 'اکسیدکننده‌های قوی نظیر اسید کرومیک و پرمنگنات‌ها', 'فلزات'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck Millipore Safety Data Sheet / PubChem',
+      publisherOrSource: 'Merck Millipore Safety Data Sheet / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 100063 (EC No. 200-580-7)',
       revisionDate: '2025-07-15',
-      verified: true,
-      safetyDisclaimer: 'بر اساس الزامات طبقه‌بندی مواد خورنده و اشتعال‌پذیر GHS و OSHA.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی ایمنی؛ پیش از کار عملی با برگه SDS سازنده مطابقت داده شود.'
     },
     associatedExperiments: [
       {
         experimentName: 'مخلوط حلال در تعیین عدد پراکسید روغن‌ها (Isooctane : Acetic Acid 2:3)',
-        standardCode: 'INSO 4179 / ISO 3960',
+        standardCode: 'ISO 3960 / AOAC 965.33 / INSO 4179',
         role: 'solvent',
         rolePersian: 'حلال قطبی اسیدی برای انحلال چربی و تسریع واکنش رهایش ید از پتاسیم یدید',
         notes: 'ترکیب ۳۰ میلی‌لیتر اسید استیک گلاسیال + ۲۰ میلی‌لیتر ایزواکتان/کلروفرم'
@@ -1244,6 +1274,7 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     stockQuantity: { amount: 2500, unit: 'mL', location: 'کابینت اسیدهای آلی / اشتعال‌پذیر - قفسه B2', minAlertLevel: 500 },
     notes: 'مایع شفاف و بی‌رنگ با بوی نافذ و شدید سرکه که در دمای زیر ۱۶.۶ درجه سانتی‌گراد یخ می‌زند.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   },
   {
@@ -1272,55 +1303,57 @@ export const BENCHMARK_CHEMICAL_REAGENTS: ChemicalReagent[] = [
     expiryDate: '2029-01-20',
     lotNumber: 'M-ISOAM-2026-GER',
     hazards: {
-      ghsPictograms: ['GHS02', 'GHS07'],
-      signalWord: 'Warning',
+      ghsPictograms: ['GHS02', 'GHS05', 'GHS07'],
+      signalWord: 'Danger',
       hazardStatements: [
         'H226: مایع و بخار قابل اشتعال.',
         'H332: در اثر استنشاق زیان‌آور است.',
         'H315: سبب تحریک پوستی می‌شود.',
-        'H318: سبب آسیب جدی به چشم می‌شود.',
+        'H318: سبب آسیب جدی به چشم می‌شود (الزام سیگنال Danger و GHS05).',
         'H335: ممکن است سبب تحریک مجاری تنفسی گردد.'
       ],
       precautionaryStatements: [
         'P210: دور از حرارت و شعله باز نگهداری شود.',
-        'P280: استفاده از عینک و دستکش محافظ.',
-        'P305+P351+P338: شستشوی چشم با آب در صورت تماس.'
+        'P280: استفاده از عینک محافظ تمام‌پوش/شیلد صورت و دستکش مقاوم.',
+        'P305+P351+P338: شستشوی فوری چشم با آب در صورت تماس و مراجعه فوری به چشم‌پزشک.'
       ],
       nfpaRating: { health: 2, flammability: 2, instability: 0 },
-      isVerifiedHazard: true
+      isVerifiedHazard: false
     },
     safetyNotes: {
-      ppeRequired: ['دستکش نیتریل', 'عینک محافظ چشم', 'کار در هود آزمایشگاهی'],
+      ppeRequired: ['دستکش نیتریل', 'عینک محافظ چشم تمام‌پوش', 'کار در هود آزمایشگاهی'],
       firstAid: {
-        eyeContact: 'شستشوی چشم با آب فراوان به مدت ۱۵ دقیقه.',
+        eyeContact: 'شستشوی چشم با آب فراوان به مدت ۱۵ دقیقه و مراجعه فوری به پزشک (خطر آسیب جدی چشمی H318).',
         skinContact: 'شستشوی موضع با آب و صابون.',
         inhalation: 'هوای تازه و استراحت.',
         ingestion: 'دهان شسته شود؛ به پزشک مراجعه گردد.'
       },
       handlingPrecautions: ['استفاده از پیپت‌پرکن اتوماتیک ۱ میلی‌لیتری ژربر برای جلوگیری از تماس با پوست و استنشاق.'],
-      spillResponse: 'جمع‌آوری با پد جاذب حلال.',
+      spillResponse: 'حذف منابع جرقه و جمع‌آوری با پد جاذب حلال در زیر تهویه.',
+      wasteDisposal: 'جمع‌آوری در گالن پسماند حلال‌های آلی قابل اشتعال و تحویل به واحد HSE.',
       incompatibleWith: ['اکسیدکننده‌های قوی', 'اسیدهای معدنی غلیظ (واکنش شدید استری‌شدن و گرما)'],
       exothermicWarning: undefined
     },
     sdsReference: {
-      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem',
+      publisherOrSource: 'Merck KGaA Safety Data Sheet / PubChem (خلاصه آموزشی)',
       sdsCodeOrNumber: 'Merck SDS No. 100979 (EC No. 204-633-5)',
       revisionDate: '2025-06-18',
-      verified: true,
-      safetyDisclaimer: 'منطبق بر الزامات استاندارد بین‌المللی ISO 2446 و INSO 366 برای چربی‌سنجی ژربر.'
+      verified: false,
+      safetyDisclaimer: 'خلاصه آموزشی مطابق ISO 19662:2018 (جایگزین ISO 2446) و INSO 366؛ پیش از مصرف با برگه SDS سازنده مطابقت داده شود.'
     },
     associatedExperiments: [
       {
         experimentName: 'سنجش چربی شیر به روش ژربر (Gerber Milk Fat Test)',
-        standardCode: 'INSO 366 / ISO 2446',
+        standardCode: 'ISO 19662:2018 (جایگزین ISO 2446) / INSO 366',
         role: 'solvent',
-        rolePersian: 'کاهش کشش سطحی و تسریع جداسازی فاز چربی شفاف از فاز اسیدی در لوله بوتیومتر',
-        notes: 'دقیقا ۱ میلی‌لیتر ایزوآمیل الکل روی اسید سولفوریک و شیر در بوتیومتر افزوده می‌شود.'
+        rolePersian: 'کاهش کشش سطحی و تسریع جداسازی فاز چربی شفاف از فاز اسیدی در لوله بوتیرومتر',
+        notes: 'دقیقا ۱ میلی‌لیتر ایزوآمیل الکل روی اسید سولفوریک و شیر در بوتیرومتر افزوده می‌شود.'
       }
     ],
     stockQuantity: { amount: 2000, unit: 'mL', location: 'کابینت حلال‌های آلی - قفسه C3', minAlertLevel: 500 },
     notes: 'مایع بی‌رنگ و شفاف با بوی تند الکلی مشخص، نامحلول در آب و محلول در الکل و اتر.',
     isBenchmark: true,
+    isDemoInventory: true,
     updatedAt: new Date().toISOString()
   }
 ];

@@ -391,6 +391,8 @@ export function calculateRepeatabilityStatistics(
     }
   }
 
+  const uncertainty = n >= 2 ? calculateMeasurementUncertainty(validValues, 2, 0) : null;
+
   return {
     replicateCount: replicateValues.length,
     validReplicatesCount: n,
@@ -402,7 +404,10 @@ export function calculateRepeatabilityStatistics(
     rangeDifference: Number(rangeDifference.toFixed(4)),
     isAcceptableRepeatability,
     repeatabilityLimitFromStandard: toleranceString,
-    assessmentNote
+    assessmentNote,
+    expandedUncertainty: uncertainty?.expandedUncertainty,
+    coverageFactorK: uncertainty?.coverageFactorK,
+    uncertaintyNoteFa: uncertainty?.confidenceNoteFa
   };
 }
 
@@ -430,15 +435,67 @@ export function computeSessionRepeatability(session: LabSession): LabRepeatabili
 
 export const evaluateStandardConformance = evaluateSessionStandardConformance;
 
+function normalizeParamMatchText(text: string): string {
+  return (text || '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/[ي]/g, 'ی')
+    .replace(/[ك]/g, 'ک')
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .toLowerCase()
+    .trim();
+}
+
+export interface MeasurementUncertaintyResult {
+  n: number;
+  mean: number;
+  typeAStandardUncertainty: number;
+  typeBStandardUncertainty: number;
+  combinedUncertainty: number;
+  coverageFactorK: number;
+  expandedUncertainty: number;
+  confidenceNoteFa: string;
+}
+
+/**
+ * ISO/GUM Type A + optional Type B uncertainty helper for repeated lab measurements
+ */
+export function calculateMeasurementUncertainty(
+  replicateValues: number[],
+  coverageFactorK: number = 2,
+  typeBStandardUncertainty: number = 0
+): MeasurementUncertaintyResult | null {
+  const valid = replicateValues.filter((v) => typeof v === 'number' && !isNaN(v) && isFinite(v));
+  if (valid.length < 2) return null;
+  const mean = valid.reduce((a, b) => a + b, 0) / valid.length;
+  const variance = valid.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (valid.length - 1);
+  const s = Math.sqrt(variance);
+  const uA = s / Math.sqrt(valid.length);
+  const uB = Math.max(0, typeBStandardUncertainty);
+  const uC = Math.sqrt(uA * uA + uB * uB);
+  const expanded = coverageFactorK * uC;
+  return {
+    n: valid.length,
+    mean: Number(mean.toFixed(4)),
+    typeAStandardUncertainty: Number(uA.toFixed(4)),
+    typeBStandardUncertainty: Number(uB.toFixed(4)),
+    combinedUncertainty: Number(uC.toFixed(4)),
+    coverageFactorK,
+    expandedUncertainty: Number(expanded.toFixed(4)),
+    confidenceNoteFa: `عدم قطعیت مرکب آزمایشگاهی بر مبنای تکرارهای معتبر (n=${valid.length}، ضریب پوشش k=${coverageFactorK})`
+  };
+}
+
 /**
  * Evaluates the full session against the chosen standard acceptable limits
  */
 export function evaluateSessionStandardConformance(session: LabSession): LabStandardConformance {
   if (!session.standardSnapshot && !session.standardNumber) {
     return {
-      isCompliant: true,
+      isCompliant: false,
       verdict: 'not_evaluated',
-      detailsFa: 'هیچ استاندارد مرجعی برای این آزمون انتخاب نشده است.',
+      detailsFa: 'هیچ استاندارد مرجعی برای این آزمون انتخاب نشده است؛ انطباق قابل تأیید نیست.',
       evaluatedLimits: []
     };
   }
@@ -448,9 +505,9 @@ export function evaluateSessionStandardConformance(session: LabSession): LabStan
     return {
       evaluatedStandardNumber: session.standardNumber,
       evaluatedStandardTitle: session.standardTitleFa,
-      isCompliant: true,
+      isCompliant: false,
       verdict: 'indeterminate',
-      detailsFa: 'استاندارد مرجع فاقد حدود مجاز عددی قابل ارزیابی در پایگاه دانش است.',
+      detailsFa: 'استاندارد مرجع فاقد حدود مجاز عددی قابل ارزیابی در پایگاه دانش است؛ انطباق قابل احراز نیست.',
       evaluatedLimits: []
     };
   }
@@ -458,48 +515,88 @@ export function evaluateSessionStandardConformance(session: LabSession): LabStan
   const evaluatedLimits: LabStandardConformance['evaluatedLimits'] = [];
   let allPassed = true;
   let evaluatedCount = 0;
+  let unitMismatchDetected = false;
 
-  // Extract all measured parameters across completed replicates
-  const parameterAverages: Record<string, { sum: number; count: number; name: string; unit: string }> = {};
+  // Prefer completed replicates when available so partial drafts don't dilute conformance mean
+  const completedReplicates = session.replicates.filter((r) => r.status === 'completed');
+  const replicatesToEvaluate = completedReplicates.length > 0 ? completedReplicates : session.replicates;
 
-  for (const rep of session.replicates) {
+  const parameterAverages: Record<string, { values: number[]; name: string; unit: string }> = {};
+
+  for (const rep of replicatesToEvaluate) {
     for (const stepKey of Object.keys(rep.stepsData)) {
       const stepRun = rep.stepsData[Number(stepKey)];
-      if (!stepRun) continue;
+      if (!stepRun || stepRun.skippedWithoutGuessing) continue;
 
       for (const [pId, pVal] of Object.entries(stepRun.parameterValues)) {
-        if (typeof pVal.value === 'number' && !isNaN(pVal.value)) {
+        if (typeof pVal.value === 'number' && !isNaN(pVal.value) && isFinite(pVal.value)) {
           if (!parameterAverages[pId]) {
-            parameterAverages[pId] = { sum: 0, count: 0, name: pVal.nameFa, unit: pVal.unit };
+            parameterAverages[pId] = { values: [], name: pVal.nameFa, unit: pVal.unit };
           }
-          parameterAverages[pId].sum += pVal.value;
-          parameterAverages[pId].count += 1;
+          parameterAverages[pId].values.push(pVal.value);
         }
       }
     }
   }
 
   for (const limit of limits) {
-    // Look for matching parameter
-    const matchedParamKey = Object.keys(parameterAverages).find(
-      (k) =>
-        k.toLowerCase() === limit.id.toLowerCase() ||
-        parameterAverages[k].name.includes(limit.parameterNameFa) ||
-        limit.parameterNameFa.includes(parameterAverages[k].name)
-    );
+    const normLimitName = normalizeParamMatchText(limit.parameterNameFa);
+    const limitIdLower = (limit.id || '').toLowerCase();
+
+    const matchedParamKey = Object.keys(parameterAverages).find((k) => {
+      if (k.toLowerCase() === limitIdLower) return true;
+      const normParamName = normalizeParamMatchText(parameterAverages[k].name);
+      if (!normParamName || !normLimitName) return false;
+      if (normParamName === normLimitName) return true;
+      // Require substantial shared tokens (avoid overly broad short substring matches)
+      const pTokens = normParamName.split(' ').filter((t) => t.length >= 3);
+      const lTokens = normLimitName.split(' ').filter((t) => t.length >= 3);
+      if (pTokens.length >= 2 && lTokens.length >= 2) {
+        const overlap = pTokens.filter((t) => lTokens.includes(t));
+        return overlap.length >= 2;
+      }
+      return false;
+    });
 
     if (matchedParamKey) {
       const avgData = parameterAverages[matchedParamKey];
-      const meanVal = avgData.sum / avgData.count;
-      const rule = parseStandardLimitRule(limit.limitSpecification);
-      let passed = true;
+      let meanVal = avgData.values.reduce((a, b) => a + b, 0) / avgData.values.length;
 
-      if (rule.type === 'max' && rule.max !== undefined) {
+      // Verify or convert units if both limit.unit and avgData.unit are specified
+      let unitCompatible = true;
+      if (limit.unit && avgData.unit && normalizeParamMatchText(limit.unit) !== normalizeParamMatchText(avgData.unit)) {
+        try {
+          // Dynamically keep import-free fallback check if convertUnit cannot convert analytical scales
+          const { convertUnit } = require('../calculations/unitConverter');
+          const conv = convertUnit(meanVal, avgData.unit, limit.unit);
+          if (conv.success) {
+            meanVal = conv.value;
+          } else {
+            unitCompatible = false;
+            unitMismatchDetected = true;
+          }
+        } catch {
+          unitCompatible = false;
+          unitMismatchDetected = true;
+        }
+      }
+
+      const rule = parseStandardLimitRule(limit.limitSpecification);
+      let passed = false;
+
+      if (!unitCompatible) {
+        passed = false;
+      } else if (rule.type === 'max' && rule.max !== undefined) {
         passed = meanVal <= rule.max;
       } else if (rule.type === 'min' && rule.min !== undefined) {
         passed = meanVal >= rule.min;
       } else if (rule.type === 'range' && rule.min !== undefined && rule.max !== undefined) {
         passed = meanVal >= rule.min && meanVal <= rule.max;
+      } else if (rule.type === 'exact' && rule.exact !== undefined) {
+        passed = Math.abs(meanVal - rule.exact) <= 1e-6;
+      } else {
+        // Qualitative rules cannot be numerically verified as compliant automatically
+        passed = false;
       }
 
       if (!passed) {
@@ -513,7 +610,9 @@ export function evaluateSessionStandardConformance(session: LabSession): LabStan
         standardLimit: limit.limitSpecification,
         unit: limit.unit || avgData.unit || '',
         passed,
-        notes: limit.notes
+        notes: !unitCompatible
+          ? `عدم تطابق واحد سنجش (${avgData.unit} ≠ ${limit.unit})`
+          : limit.notes
       });
     }
   }
@@ -522,10 +621,21 @@ export function evaluateSessionStandardConformance(session: LabSession): LabStan
     return {
       evaluatedStandardNumber: session.standardNumber,
       evaluatedStandardTitle: session.standardTitleFa,
-      isCompliant: true,
+      isCompliant: false,
       verdict: 'indeterminate',
-      detailsFa: 'پارامترهای ثبت‌شده با عناوین حدود مجاز استاندارد تطابق اسمی مستقیم نداشتند.',
+      detailsFa: 'پارامترهای ثبت‌شده با عناوین حدود مجاز استاندارد تطابق مستقیم نداشتند و قابل ارزیابی قطعی نیستند.',
       evaluatedLimits: []
+    };
+  }
+
+  if (unitMismatchDetected) {
+    return {
+      evaluatedStandardNumber: session.standardNumber,
+      evaluatedStandardTitle: session.standardTitleFa,
+      isCompliant: false,
+      verdict: 'indeterminate',
+      detailsFa: 'به دلیل عدم تطابق واحد اندازه‌گیری با واحد حد استاندارد، ارزیابی قطعی انطباق امکان‌پذیر نیست.',
+      evaluatedLimits
     };
   }
 

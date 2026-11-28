@@ -3,9 +3,12 @@ export type UnitCategory =
   | 'volume' 
   | 'temperature' 
   | 'concentration' 
+  | 'molarity'
+  | 'normality'
   | 'pressure' 
   | 'time' 
   | 'percent' 
+  | 'analytical_scale'
   | 'dimensionless';
 
 export interface UnitDefinition {

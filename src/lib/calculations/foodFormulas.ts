@@ -14,16 +14,16 @@ export function formatScientificNumber(val: number, decimals: number = 2): strin
 // -------------------------------------------------------------
 export const MOISTURE_FORMULA: FormulaDefinition = {
   id: 'moisture_oven',
-  nameFa: 'درصد رطوبت (روش آون الکتریکی ۱۰۵-۱۰۲ درجه)',
+  nameFa: 'درصد رطوبت و مواد فرار (روش آون حرارتی مطابق ماتریس)',
   nameEn: 'Moisture Content (Oven Drying Method)',
   category: 'proximate_analysis',
-  standardReference: 'استاندارد ملی ایران ۲۴۰۶ و ۵۶۲۴ / AOAC 925.10 / ISO 712',
-  standardReferenceDocId: 'INSO-2406',
+  standardReference: 'ISO 712-1:2024 (جایگزین ISO 712:2009) / AOAC 925.10 (آرد و غلات ۱۳۰–۱۳۳°C) | ISO 6731 (لبنیات ۱۰۲±۲°C) | ISO 1442 (گوشت ۱۰۳±۲°C) | INSO 2705',
+  standardReferenceDocId: 'INSO-2705',
   expressionLatex: '\\% \\text{Moisture} = \\frac{M_1 - M_2}{M_1 - M_0} \\times 100',
   expressionDisplay: 'درصد رطوبت = ((وزن قبل از آون - وزن بعد از آون) / (وزن قبل از آون - وزن ظرف خالی)) × ۱۰۰',
   outputUnit: '%',
   defaultDecimals: 2,
-  scientificNotesFa: 'در این روش نمونه در دمای ۱۰۵-۱۰۲ درجه سلسیوس تا رسیدن به وزن ثابت خشک می‌شود. اختلاف وزن قبل و بعد از خشک کردن معرف مقدار آب تبخیر شده است.',
+  scientificNotesFa: 'دمای خشک‌کردن وابسته به ماتریس است: غلات و آرد در ۱۳۰–۱۳۳°C (ISO 712-1:2024 جایگزین ISO 712:2009 / AOAC 925.10؛ بخش اتوماتیک ISO 712-2:2024 شامل ذرت و حبوبات نمی‌شود)، شیر و فرآورده‌های لبنی در ۱۰۲±۲°C (ISO 6731 / IDF 21)، گوشت در ۱۰۳±۲°C (ISO 1442)، روغن‌ها در ۱۰۳±۲°C (ISO 662). در نمونه‌های پرقند (عسل، مربا) برای جلوگیری از کاراملیزاسیون باید از آون خلأ ≤۷۰°C (AOAC 934.06) و برای ادویه‌جات دارای اسانس فرار از تقطیر تولوئن (ISO 939) یا کارل فیشر استفاده شود.',
   variables: [
     {
       id: 'm0',
@@ -593,10 +593,10 @@ export const PROTEIN_KJELDAHL_FORMULA: FormulaDefinition = {
       symbol: 'N_{acid}',
       nameFa: 'نرمالیته دقیق محلول اسید تیترکننده',
       nameEn: 'Normality of Standard Acid Solution',
-      descriptionFa: 'نرمالیته فاکتوردار اسید استاندارد (مثلاً 0.1N یا 0.05N)',
-      category: 'concentration',
+      descriptionFa: 'نرمالیته فاکتوردار اسید استاندارد (eq/L، مثلاً 0.1N). توجه: برای HCl تک‌پروتونه N=M است اما برای H₂SO₄ دوپروتونه N=2×M می‌باشد.',
+      category: 'normality',
       defaultUnit: 'normality',
-      allowedUnits: ['normality', 'mol_l'],
+      allowedUnits: ['normality', 'meq_l'],
       min: 0.001,
       max: 2,
       defaultValue: 0.1,
@@ -703,7 +703,7 @@ export const PROTEIN_KJELDAHL_FORMULA: FormulaDefinition = {
       substitutedExpression: `(${netVolume.toFixed(3)} \\times ${n_acid} \\times 0.014007 \\times 100) / ${m_sample}`,
       intermediateValue: nitrogenPercent.toFixed(4),
       unit: '%',
-      noteFa: 'اکی‌والان نیتروژن = ۰.۰۱۴۰۰۷ گرم'
+      noteFa: 'اکی‌والان نیتروژن = ۰.۰۱۴۰۰۷ گرم (در صورت استفاده از H₂SO₄ به جای HCl، نرمالیته معادل ۲ × مولاریته لحاظ شود)'
     });
 
     trace.push({
@@ -1274,10 +1274,10 @@ export const ACIDITY_FORMULA: FormulaDefinition = {
       symbol: 'N_{NaOH}',
       nameFa: 'نرمالیته محلول هیدروکسید سدیم',
       nameEn: 'Normality of NaOH Solution',
-      descriptionFa: 'نرمالیته استاندارد (معمولاً 0.1 N)',
-      category: 'concentration',
+      descriptionFa: 'نرمالیته دقیق NaOH (مثلاً 0.1 N عمومی یا سود دورنیک N/9 ≈ 0.1111 N برای شیر)',
+      category: 'normality',
       defaultUnit: 'normality',
-      allowedUnits: ['normality'],
+      allowedUnits: ['normality', 'meq_l'],
       min: 0.001,
       defaultValue: 0.1,
       required: true
@@ -1285,12 +1285,12 @@ export const ACIDITY_FORMULA: FormulaDefinition = {
     {
       id: 'm_sample',
       symbol: 'M_{sample}',
-      nameFa: 'جرم یا حجم نمونه آزمایشی (گرم / میلی‌لیتر)',
-      nameEn: 'Sample Weight or Volume',
-      descriptionFa: 'مقدار نمونه برداشته شده (مثلاً ۱۰ گرم شیر یا آبمیوه)',
+      nameFa: 'جرم نمونه آزمایشی (گرم)',
+      nameEn: 'Sample Weight (g)',
+      descriptionFa: 'جرم نمونه وزن‌شده (مثلاً ۱۰ گرم؛ در شیر با دانستن چگالی از حجم ۱۰ mL، جرم ≈ 10.3 g است)',
       category: 'mass',
       defaultUnit: 'g',
-      allowedUnits: ['g', 'ml'],
+      allowedUnits: ['g', 'mg'],
       min: 0.001,
       required: true,
       defaultValue: 10.0
@@ -1361,7 +1361,8 @@ export const ACIDITY_FORMULA: FormulaDefinition = {
     }
 
     const acidityPercent = (v_naoh! * n_naoh! * acidFactor * 100) / m_sample!;
-    const dornicDegree = (v_naoh! * 10) / (m_sample! / 10);
+    const lacticAcidityPercent = (v_naoh! * n_naoh! * 0.09008 * 100) / m_sample!;
+    const dornicDegree = lacticAcidityPercent * 100; // 1 °D = 0.01% lactic acid = (V * N * 900.8) / m_sample
 
     trace.push({
       stepNumber: 1,
@@ -1390,7 +1391,7 @@ export const ACIDITY_FORMULA: FormulaDefinition = {
       substitutedExpression: `Round(${acidityPercent.toFixed(4)}, ${decimals})`,
       intermediateValue: formatScientificNumber(acidityPercent, decimals),
       unit: '%',
-      noteFa: `معادل درجه دورنیک (°D) برای لبنیات: ${dornicDegree.toFixed(1)} °D`
+      noteFa: `معادل درجه دورنیک واقعی (°D بر مبنای اسید لاکتیک و نرمالیته واردشده): ${dornicDegree.toFixed(1)} °D (با سود 0.1N روی 10g هر 1mL معادل 9.01°D و با سود دورنیک N/9≈0.1111N معادل 10°D است)`
     });
 
     return {

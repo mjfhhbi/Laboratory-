@@ -378,12 +378,39 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
                 <a
                   key={idx}
                   href={`/sources?id=${src.id}${src.pdfDocumentId ? `&docId=${src.pdfDocumentId}` : ''}${src.pageNumber ? `&page=${src.pageNumber}` : ''}`}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-stone-50 dark:bg-stone-800/80 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-stone-700 dark:text-stone-200 rounded-lg text-[10px] border border-stone-200 dark:border-stone-700 hover:border-emerald-300 transition-colors"
-                  title={`مشاهده در منابع: ${src.title}`}
+                  className={`inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] border transition-colors ${
+                    src.standardStatus === 'Withdrawn'
+                      ? 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200'
+                      : src.standardStatus === 'Superseded' || src.standardStatus === 'Under Review' || src.standardStatus === 'Unverified'
+                      ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+                      : 'bg-stone-50 dark:bg-stone-800/80 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:border-emerald-300'
+                  }`}
+                  title={[
+                    src.title,
+                    src.editionOrVersion ? `ویرایش: ${src.editionOrVersion}` : '',
+                    src.standardStatus ? `وضعیت: ${src.standardStatus}` : '',
+                    src.replacedByStandard ? `جایگزین: ${src.replacedByStandard}` : '',
+                    src.evidenceLimitations ? `محدودیت: ${src.evidenceLimitations}` : ''
+                  ].filter(Boolean).join(' | ')}
                 >
-                  <FileText className="w-3 h-3 text-emerald-600" />
+                  <FileText className="w-3 h-3 text-emerald-600 shrink-0" />
                   <span className="font-mono font-bold" dir="ltr">{src.standardNumber || src.sourceType}</span>
-                  <span className="truncate max-w-[130px]">{src.title}</span>
+                  {src.editionOrVersion && (
+                    <span className="text-[9px] bg-stone-200/80 dark:bg-stone-700 px-1 py-0.2 rounded font-mono" dir="ltr">
+                      {src.editionOrVersion}
+                    </span>
+                  )}
+                  {src.standardStatus && src.standardStatus !== 'Current' && (
+                    <span className="text-[9px] bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200 px-1 py-0.2 rounded font-mono font-bold">
+                      {src.standardStatus}{src.replacedByStandard ? ` → ${src.replacedByStandard}` : ''}
+                    </span>
+                  )}
+                  <span className="truncate max-w-[140px]">{src.title}</span>
+                  {src.sectionHeading && (
+                    <span className="text-[9px] text-stone-500 dark:text-stone-400 truncate max-w-[110px]">
+                      ({src.sectionHeading})
+                    </span>
+                  )}
                   {src.pageNumber && (
                     <span className="text-[9px] bg-stone-200 dark:bg-stone-700 px-1 py-0.2 rounded font-mono">
                       ص {src.pageNumber}

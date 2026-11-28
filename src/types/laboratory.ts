@@ -208,6 +208,9 @@ export interface LabRepeatabilityAnalysis {
   isAcceptableRepeatability?: boolean;
   repeatabilityLimitFromStandard?: string;
   assessmentNote?: string;
+  expandedUncertainty?: number;
+  coverageFactorK?: number;
+  uncertaintyNoteFa?: string;
 }
 
 /**

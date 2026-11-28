@@ -41,7 +41,7 @@ export const LabTroubleshootingPage: React.FC = () => {
             </h1>
           </div>
           <p className="text-xs text-stone-500 dark:text-stone-400 max-w-2xl leading-relaxed">
-            سامانه استنتاجی ریشه‌یابی خطاها در آزمون‌های صنایع غذایی بر اساس استانداردهای ملی و بین‌المللی (INSO, AOAC, ISO 17025).
+            سامانه استنتاجی ریشه‌یابی خطاها در آزمون‌های صنایع غذایی بر اساس اصول علمی، روش‌های INSO و AOAC و راهنمای عمومی کنترل کیفی آزمایشگاه (GLP).
           </p>
         </div>
 

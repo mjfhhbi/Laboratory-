@@ -99,28 +99,30 @@ export function auditAntiHallucination(
 
   const normalized = normalizePersianText(text);
 
-  // 1. Detect standard numbers cited in text (e.g., INSO 1234, ISIRI 5678, ISO 22000, AOAC 991.20)
-  const insoRegex = /(?:inso|isiri|استاندارد\s*ملی)\s*[-:]?\s*(\d+)/gi;
+  // 1. Detect standard numbers cited in text (INSO, ISIRI, ISO, AOAC, ASTM, Codex, IDF, AOCS)
+  const stdRegex = /(?:(inso|isiri|استاندارد\s*ملی|iso|aoac|astm|codex|idf|aocs)\s*[-:]?\s*(\d+(?:\.\d+)?))/gi;
   let match: RegExpExecArray | null;
 
-  const foundInsoNumbers: string[] = [];
-  while ((match = insoRegex.exec(text)) !== null) {
-    if (match[1]) {
-      foundInsoNumbers.push(match[1]);
+  const foundStandards: Array<{ org: string; num: string }> = [];
+  while ((match = stdRegex.exec(text)) !== null) {
+    if (match[1] && match[2]) {
+      foundStandards.push({ org: match[1].toUpperCase(), num: match[2] });
     }
   }
 
   // Compare found standard numbers against known verified standard numbers
-  const verifiedCleanedNumbers = verifiedStandardNumbers.map((s) => s.replace(/\D/g, ''));
+  const verifiedNormalized = verifiedStandardNumbers.map((s) => normalizePersianText(s));
 
-  for (const foundNum of foundInsoNumbers) {
-    // If the number looks absurdly high (e.g. > 99999) or not in any standard database
-    const numInt = parseInt(foundNum, 10);
+  for (const found of foundStandards) {
+    const cleanDigits = found.num.replace(/\D/g, '');
+    const numInt = parseInt(cleanDigits, 10);
     if (numInt > 90000 || numInt === 0) {
-      forgedEntities.push(`شماره استاندارد نامعتبر یا جعلی احتمالی: INSO ${foundNum}`);
-    } else if (verifiedCleanedNumbers.length > 0 && !verifiedCleanedNumbers.some((v) => v.includes(foundNum) || foundNum.includes(v))) {
-      // Not strictly forged if standard database is partial, but unsupported
-      unsupportedClaims.push(`شماره استاندارد INSO ${foundNum} در بانک استانداردهای محلی تأیید نشده است.`);
+      forgedEntities.push(`شماره استاندارد نامعتبر یا جعلی احتمالی: ${found.org} ${found.num}`);
+    } else if (
+      verifiedNormalized.length > 0 &&
+      !verifiedNormalized.some((v) => v.includes(found.num.toLowerCase()) || v.replace(/\D/g, '') === cleanDigits)
+    ) {
+      unsupportedClaims.push(`شماره استاندارد ${found.org} ${found.num} در بانک استانداردهای محلی تأیید نشده است.`);
     }
   }
 
@@ -133,13 +135,13 @@ export function auditAntiHallucination(
     }
   }
 
-  // 3. Check for absolute dogma without citation (e.g., "دقیقا", "حتما باید", "بدون هیچ شکی")
+  // 3. Check for absolute dogma without citation (e.g., "حتما باید")
   if (normalized.includes('حتما باید') && !normalized.includes('منبع') && !normalized.includes('استاندارد')) {
     unsupportedClaims.push('توصیه قاطعانه بدون ذکر مشخصات منبع رسمی یا استاندارد');
   }
 
   const passed = forgedEntities.length === 0;
-  const goldenRuleCompliant = passed && unsupportedClaims.length <= 1;
+  const goldenRuleCompliant = passed && unsupportedClaims.length === 0;
 
   let auditMessageFa = 'کلیه مشخصات استناد با پایگاه مراجع رسمی انطباق دارد.';
   if (!passed) {
@@ -174,7 +176,10 @@ export async function evaluateModuleEvidence(
     getAllKnowledgeRecords().catch(() => [])
   ]);
 
-  const verifiedStandardNumbers = iranianStandards.map((s) => s.standardNumber);
+  const verifiedStandardNumbers = [
+    ...iranianStandards.map((s) => s.standardNumber),
+    ...unifiedSources.map((s) => s.standardNumber || '').filter(Boolean)
+  ];
   const matchedCitations: UnifiedCitation[] = [];
 
   let evidencePoints = 0;
@@ -190,7 +195,21 @@ export async function evaluateModuleEvidence(
     );
 
     if (standardMatch) {
-      evidencePoints += 45;
+      const isObsoleteOrReview =
+        standardMatch.status === 'obsolete' ||
+        standardMatch.status === 'superseded' ||
+        standardMatch.status === 'needs_review';
+
+      if (isObsoleteOrReview) {
+        evidencePoints += 15;
+        supportedCaveats.push(
+          `استاندارد ملی ${standardMatch.standardNumber} دارای وضعیت «${standardMatch.status}» است و نیازمند بازبینی نسخه جایگزین می‌باشد.`
+        );
+      } else {
+        evidencePoints += 45;
+        verifiedClaims.push(`استاندارد ملی رسمی ${standardMatch.standardNumber} در پایگاه داده اعتبارسنجی شد.`);
+      }
+
       matchedCitations.push({
         id: standardMatch.id,
         title: standardMatch.titleFa,
@@ -198,40 +217,59 @@ export async function evaluateModuleEvidence(
         sourceType: 'inso_standard',
         authorOrOrg: 'سازمان ملی استاندارد ایران (INSO)',
         year: standardMatch.yearApproved,
-        confidenceGrade: 'verified',
+        confidenceGrade: isObsoleteOrReview ? 'partially_supported' : 'verified',
         directEvidenceSnippet: `استاندارد ملی شماره ${standardMatch.standardNumber}: ${standardMatch.titleFa} (وضعیت: ${standardMatch.status})`,
         isOcr: false,
-        isOcrVerified: true
+        isOcrVerified: !isObsoleteOrReview
       });
-      verifiedClaims.push(`استاندارد ملی رسمی ${standardMatch.standardNumber} در پایگاه داده اعتبارسنجی شد.`);
     }
   }
 
   // B. Search In Unified Sources (ISO, AOAC, Codex, Books, Papers)
   for (const src of unifiedSources) {
-    const titleNorm = normalizePersianText(src.title);
+    const titleNorm = normalizePersianText(`${src.title} ${src.englishTitle || ''}`);
     const stdNumNorm = normalizePersianText(src.standardNumber || '');
+    const titleTokens = titleNorm.split(/\s+/).filter((w) => w.length > 3);
+    const matchingTokens = titleTokens.filter((w) => queryNormalized.includes(w) || textNormalized.includes(w));
 
     const isMatch =
-      (src.standardNumber && (queryNormalized.includes(stdNumNorm) || textNormalized.includes(stdNumNorm))) ||
-      titleNorm.split(' ').some((word) => word.length > 4 && (queryNormalized.includes(word) || textNormalized.includes(word)));
+      (stdNumNorm.length >= 3 && (queryNormalized.includes(stdNumNorm) || textNormalized.includes(stdNumNorm))) ||
+      matchingTokens.length >= 2;
 
     if (isMatch && !matchedCitations.some((c) => c.id === src.id)) {
+      const isStatusProblem =
+        src.standardStatus === 'Withdrawn' ||
+        src.standardStatus === 'Superseded' ||
+        src.standardStatus === 'Unverified' ||
+        src.standardStatus === 'Under Review';
+
+      const effectiveConfidence = isStatusProblem && src.confidenceLevel === 'verified'
+        ? 'partially_supported'
+        : src.confidenceLevel;
+
       matchedCitations.push({
         id: src.id,
         title: src.title,
         standardNumber: src.standardNumber,
-        sourceType: src.publicationType,
+        sourceType: src.sourceType,
         authorOrOrg: src.authorOrOrganization,
         year: src.year,
-        doiOrUrl: src.doiOrUrl,
-        confidenceGrade: src.reliabilityGrade,
-        directEvidenceSnippet: src.notesFa || src.title,
-        isOcr: src.hasPdf,
+        doiOrUrl: src.doi || src.url,
+        confidenceGrade: effectiveConfidence,
+        directEvidenceSnippet: src.notes || src.scopeFa || src.title,
+        isOcr: Boolean(src.hasOcrExtracted),
         isOcrVerified: src.isOcrVerified
       });
 
-      if (['inso_standard', 'iso_standard', 'aoac_method', 'codex_standard', 'official_regulatory'].includes(src.publicationType)) {
+      if (src.standardStatus === 'Withdrawn' || src.standardStatus === 'Superseded') {
+        supportedCaveats.push(
+          `مرجع ${src.standardNumber || src.title} در وضعیت ${src.standardStatus} قرار دارد${src.replacedByStandard ? ` (جایگزین: ${src.replacedByStandard})` : ''}.`
+        );
+        evidencePoints += 10;
+      } else if (src.standardStatus === 'Unverified' || src.confidenceLevel === 'unverified') {
+        supportedCaveats.push(`مرجع ${src.standardNumber || src.title} فاقد تأیید نهایی روی متن/بند اصلی است (Unverified).`);
+        evidencePoints += 5;
+      } else if (['inso_standard', 'iso_standard', 'aoac_method', 'codex_standard', 'official_regulatory'].includes(src.sourceType)) {
         evidencePoints += 30;
       } else {
         evidencePoints += 15;
@@ -241,24 +279,63 @@ export async function evaluateModuleEvidence(
 
   // C. Search In Knowledge Records
   for (const rec of knowledgeRecords) {
-    const titleNorm = normalizePersianText(rec.titleFa);
-    if (queryNormalized.includes(titleNorm) || (titleNorm.length > 5 && textNormalized.includes(titleNorm))) {
-      evidencePoints += 15;
-      verifiedClaims.push(`مفهوم علمی ثبت‌شده: «${rec.titleFa}» (${rec.category})`);
+    const titleNorm = normalizePersianText(rec.title);
+    if (titleNorm.length > 5 && (queryNormalized.includes(titleNorm) || textNormalized.includes(titleNorm))) {
+      const recConfidence = rec.verificationStatus === 'unverified_pending_review' ? 5 : 15;
+      evidencePoints += recConfidence;
+      if (rec.verificationStatus === 'unverified_pending_review') {
+        supportedCaveats.push(`رکورد دانش «${rec.title}» در وضعیت نیازمند بازبینی انسانی است.`);
+      } else {
+        verifiedClaims.push(`مفهوم علمی ثبت‌شده: «${rec.title}» (${rec.category})`);
+      }
       break;
     }
   }
 
-  // D. Numerical Claim Audit
+  // D. Numerical Claim Audit (Never mark compliant without matching numerical limits & compatible unit)
   const numericalClaimsAudit: NumericalClaimItem[] = [];
   if (req.numericalData && req.numericalData.length > 0) {
+    const matchingLimits = iranianStandards.flatMap((std) =>
+      (std.linkedTests || []).map((lt) => ({ stdNum: std.standardNumber, test: lt }))
+    );
+
     for (const num of req.numericalData) {
+      const nameNorm = normalizePersianText(num.name);
+      const unitNorm = normalizePersianText(num.unit);
+      const foundTestLimit = matchingLimits.find(
+        ({ test }) =>
+          normalizePersianText(test.testNameFa).includes(nameNorm) ||
+          nameNorm.includes(normalizePersianText(test.testNameFa))
+      );
+
+      let isCompliantWithSource = false;
+      let standardLimitDesc = 'حد مجاز عددی منطبق در منابع محلی تأیید نشد — نیازمند بررسی کارشناس و متن استاندارد';
+
+      if (foundTestLimit && foundTestLimit.test.acceptableLimit) {
+        standardLimitDesc = `${foundTestLimit.test.acceptableLimit} (${foundTestLimit.stdNum})`;
+        const limitUnitNorm = normalizePersianText(foundTestLimit.test.unit || '');
+        const maxMatch = foundTestLimit.test.acceptableLimit.match(/حداکثر\s*([\d.]+)/);
+        const minMatch = foundTestLimit.test.acceptableLimit.match(/حداقل\s*([\d.]+)/);
+        const parsedNum = typeof num.value === 'number' ? num.value : parseFloat(String(num.value));
+        if (!limitUnitNorm || !unitNorm || limitUnitNorm === unitNorm || limitUnitNorm.includes(unitNorm) || unitNorm.includes(limitUnitNorm)) {
+          if (!isNaN(parsedNum) && isFinite(parsedNum)) {
+            if (maxMatch) {
+              isCompliantWithSource = parsedNum <= parseFloat(maxMatch[1]);
+            } else if (minMatch) {
+              isCompliantWithSource = parsedNum >= parseFloat(minMatch[1]);
+            }
+          }
+        } else {
+          standardLimitDesc += ` [عدم تطابق واحد: ${num.unit} ≠ ${foundTestLimit.test.unit}]`;
+        }
+      }
+
       numericalClaimsAudit.push({
         parameterName: num.name,
         claimedValue: num.value,
         unit: num.unit,
-        isCompliantWithSource: evidencePoints >= 40,
-        standardLimit: evidencePoints >= 40 ? 'منطبق با حدود استاندارد' : 'نیازمند استعلام از استاندارد محصول'
+        isCompliantWithSource,
+        standardLimit: standardLimitDesc
       });
     }
   }
@@ -277,13 +354,25 @@ export async function evaluateModuleEvidence(
     supportedCaveats.push(...antiHallucinationAudit.unsupportedClaimsDetected);
   }
 
-  // F. Calculate Final Tier
+  // F. Calculate Final Tier (Strictly reserve VERIFIED for verified, non-obsolete, unflagged citations)
+  const hasCurrentVerifiedCitation = matchedCitations.some((c) => c.confidenceGrade === 'verified');
+  const hasBlockingCaveat = supportedCaveats.some(
+    (c) => c.includes('Unverified') || c.includes('Withdrawn') || c.includes('Superseded') || c.includes('منسوخ')
+  );
+  const hasFailedNumericalAudit = numericalClaimsAudit.some((n) => !n.isCompliantWithSource);
+
   let finalScore = Math.min(100, Math.max(0, evidencePoints));
   let tier: UnifiedEvidenceTier = 'UNVERIFIED';
 
-  if (finalScore >= 65 && matchedCitations.some((c) => c.confidenceGrade === 'verified' || c.confidenceGrade === 'source_backed')) {
+  if (
+    finalScore >= 65 &&
+    hasCurrentVerifiedCitation &&
+    !hasBlockingCaveat &&
+    !hasFailedNumericalAudit &&
+    unverifiedWarnings.length === 0
+  ) {
     tier = 'VERIFIED';
-  } else if (finalScore >= 35) {
+  } else if (finalScore >= 35 && matchedCitations.length > 0) {
     tier = 'SUPPORTED';
   } else {
     tier = 'UNVERIFIED';
@@ -296,7 +385,7 @@ export async function evaluateModuleEvidence(
   if (tier === 'VERIFIED') {
     recommendedActionFa = 'اطلاعات با استناد کامل به مراجع رسمی و استانداردهای مصوب قابل استفاده در گزارش‌ها و تصمیم‌گیری‌های صنعتی است.';
   } else if (tier === 'SUPPORTED') {
-    recommendedActionFa = 'استفاده به عنوان راهنمای مهندسی اولیه مجاز است؛ پیش از تولید انبوه یا آزمون نهایی، انطباق با استاندارد ملی اختصاصی را کنترل فرمایید.';
+    recommendedActionFa = 'استفاده به عنوان راهنمای مهندسی اولیه مجاز است؛ پیش از تولید انبوه یا آزمون نهایی، انطباق با استاندارد ملی اختصاصی و متن کامل منبع را کنترل فرمایید.';
   } else {
     recommendedActionFa = 'کمبود منبع رسمی: این داده‌ها نباید به عنوان حقیقت قطعی یا استاندارد قانونی ملاک عمل قرار گیرند. لطفاً استاندارد مربوطه را بارگذاری نمایید.';
   }

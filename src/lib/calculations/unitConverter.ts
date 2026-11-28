@@ -41,10 +41,18 @@ export const LAB_UNITS: Record<string, UnitDefinition> = {
   'g_100g': { code: 'g_100g', symbol: 'g/100g', labelFa: 'گرم در ۱۰۰ گرم (% w/w)', labelEn: 'Gram per 100g', category: 'concentration', baseRatio: 10, descriptionFa: 'معادل درصد وزنی' },
   'ppm': { code: 'ppm', symbol: 'ppm', labelFa: 'قسمت در میلیون (ppm)', labelEn: 'Parts per million', category: 'concentration', baseRatio: 0.001, descriptionFa: 'یک میلی‌گرم در کیلوگرم یا لیتر' },
   'ppb': { code: 'ppb', symbol: 'ppb', labelFa: 'قسمت در میلیارد (ppb)', labelEn: 'Parts per billion', category: 'concentration', baseRatio: 0.000001, descriptionFa: 'یک میکروگرم در کیلوگرم یا لیتر' },
-  'mol_l': { code: 'mol_l', symbol: 'M (mol/L)', labelFa: 'مولار (M)', labelEn: 'Molar (mol/L)', category: 'concentration', baseRatio: 1, descriptionFa: 'غلظت مولار (مول بر لیتر)' },
-  'mmol_l': { code: 'mmol_l', symbol: 'mM (mmol/L)', labelFa: 'میلی‌مولار (mM)', labelEn: 'Millimolar (mmol/L)', category: 'concentration', baseRatio: 0.001, descriptionFa: 'یک‌هزارم مولار' },
-  'normality': { code: 'normality', symbol: 'N (eq/L)', labelFa: 'نرمال (N)', labelEn: 'Normal (eq/L)', category: 'concentration', baseRatio: 1, descriptionFa: 'غلظت اکی‌والان در لیتر' },
-  'meq_l': { code: 'meq_l', symbol: 'meq/L', labelFa: 'میلی‌اکی‌والان بر لیتر', labelEn: 'Milliequivalent per Liter', category: 'concentration', baseRatio: 0.001, descriptionFa: 'یک‌هزارم نرمال' },
+  'mol_l': { code: 'mol_l', symbol: 'M (mol/L)', labelFa: 'مولار (M)', labelEn: 'Molar (mol/L)', category: 'molarity', baseRatio: 1, descriptionFa: 'غلظت مولار (مول بر لیتر)' },
+  'mmol_l': { code: 'mmol_l', symbol: 'mM (mmol/L)', labelFa: 'میلی‌مولار (mM)', labelEn: 'Millimolar (mmol/L)', category: 'molarity', baseRatio: 0.001, descriptionFa: 'یک‌هزارم مولار' },
+  'normality': { code: 'normality', symbol: 'N (eq/L)', labelFa: 'نرمال (N)', labelEn: 'Normal (eq/L)', category: 'normality', baseRatio: 1, descriptionFa: 'غلظت اکی‌والان در لیتر (برای HCl تک‌ظرفیتی N=M و برای H2SO4 دوظرفیتی N=2M)' },
+  'meq_l': { code: 'meq_l', symbol: 'meq/L', labelFa: 'میلی‌اکی‌والان بر لیتر', labelEn: 'Milliequivalent per Liter', category: 'normality', baseRatio: 0.001, descriptionFa: 'یک‌هزارم نرمال' },
+
+  // Food Analytical & Quality Scales (distinct dimensions, non-interconvertible without matrix equation)
+  'brix': { code: 'brix', symbol: '°Brix', labelFa: 'درجه بریکس', labelEn: 'Degrees Brix', category: 'analytical_scale', baseRatio: 1, descriptionFa: 'مواد جامد محلول بر پایه ساکارز (g/100g)' },
+  'dornic': { code: 'dornic', symbol: '°D', labelFa: 'درجه دورنیک', labelEn: 'Degrees Dornic', category: 'analytical_scale', baseRatio: 1, descriptionFa: '۱ درجه دورنیک = ۱۰ mg اسید لاکتیک در ۱۰۰ mL شیر = ۰.۰۱٪ اسید لاکتیک' },
+  'mg_koh_g': { code: 'mg_koh_g', symbol: 'mg KOH/g', labelFa: 'میلی‌گرم KOH بر گرم', labelEn: 'mg KOH/g', category: 'analytical_scale', baseRatio: 1, descriptionFa: 'واحد عدد اسیدی (Acid Value) چربی‌ها و روغن‌ها' },
+  'meq_o2_kg': { code: 'meq_o2_kg', symbol: 'meq O2/kg', labelFa: 'میلی‌اکی‌والان اکسیژن بر کیلوگرم', labelEn: 'meq O2/kg', category: 'analytical_scale', baseRatio: 1, descriptionFa: 'واحد عدد پراکسید (Peroxide Value)' },
+  'cfu_g': { code: 'cfu_g', symbol: 'CFU/g', labelFa: 'واحد تشکیل کلنی بر گرم', labelEn: 'CFU/g', category: 'analytical_scale', baseRatio: 1, descriptionFa: 'شمارش میکروبی در نمونه جامد' },
+  'cfu_ml': { code: 'cfu_ml', symbol: 'CFU/mL', labelFa: 'واحد تشکیل کلنی بر میلی‌لیتر', labelEn: 'CFU/mL', category: 'analytical_scale', baseRatio: 1, descriptionFa: 'شمارش میکروبی در نمونه مایع' },
 
   // Pressure Units (Base: bar)
   'bar': { code: 'bar', symbol: 'bar', labelFa: 'بار', labelEn: 'Bar', category: 'pressure', baseRatio: 1, descriptionFa: '۱۰۰ کیلوپاسکال' },
@@ -68,6 +76,95 @@ export const LAB_UNITS: Record<string, UnitDefinition> = {
   'unitless': { code: 'unitless', symbol: '-', labelFa: 'بدون واحد', labelEn: 'Dimensionless', category: 'dimensionless', baseRatio: 1 }
 };
 
+export const UNIT_ALIASES: Record<string, string> = {
+  // Concentration & Purity
+  'n': 'normality',
+  'eq/l': 'normality',
+  'eq_l': 'normality',
+  'm': 'mol_l',
+  'mol/l': 'mol_l',
+  'mmol/l': 'mmol_l',
+  'mm': 'mmol_l',
+  'meq/l': 'meq_l',
+  'g/l': 'g_l',
+  'mg/l': 'mg_l',
+  'ug/l': 'ug_l',
+  'µg/l': 'ug_l',
+  'ug/ml': 'ug_ml',
+  'µg/ml': 'ug_ml',
+  'mg/100g': 'mg_100g',
+  'g/100g': 'g_100g',
+  '%': 'percent',
+  'درصد': 'percent',
+  '% w/w': 'pct_w_w',
+  '%w/w': 'pct_w_w',
+  '%(w/w)': 'pct_w_w',
+  'w/w%': 'pct_w_w',
+  '% وزنی': 'pct_w_w',
+  'درصد وزنی': 'pct_w_w',
+  '% w/v': 'pct_w_v',
+  '%w/v': 'pct_w_v',
+  '%(w/v)': 'pct_w_v',
+  'w/v%': 'pct_w_v',
+  '% v/v': 'pct_v_v',
+  '%v/v': 'pct_v_v',
+  '%(v/v)': 'pct_v_v',
+  'v/v%': 'pct_v_v',
+  // Temperature
+  '°c': 'c',
+  'c': 'c',
+  '°f': 'f',
+  'f': 'f',
+  '°r': 'r',
+  // Volume
+  'cc': 'cm3',
+  'cm³': 'cm3',
+  'µl': 'ul',
+  'm³': 'm3',
+  'fl oz': 'floz',
+  // Mass
+  'µg': 'ug',
+  'gr': 'grain',
+  // Food analytical scales
+  '°brix': 'brix',
+  'brix': 'brix',
+  '°d': 'dornic',
+  'dornic': 'dornic',
+  'درجه دورنیک': 'dornic',
+  'mg koh/g': 'mg_koh_g',
+  'mg koh / g': 'mg_koh_g',
+  'meq o2/kg': 'meq_o2_kg',
+  'meq/kg': 'meq_o2_kg',
+  'meq o2 / kg': 'meq_o2_kg',
+  'cfu/g': 'cfu_g',
+  'cfu/ml': 'cfu_ml',
+  // Time
+  'sec': 's',
+  'hr': 'h',
+  'hour': 'h',
+  'hours': 'h',
+  'دقیقه': 'min',
+  'ساعت': 'h',
+  'ثانیه': 's'
+};
+
+export function resolveUnitDefinition(rawUnit: string): UnitDefinition | undefined {
+  if (!rawUnit || typeof rawUnit !== 'string') return undefined;
+  const trimmed = rawUnit.trim();
+  const lower = trimmed.toLowerCase().replace(/\s+/g, ' ');
+  const aliasTarget = UNIT_ALIASES[lower];
+  if (aliasTarget && LAB_UNITS[aliasTarget]) {
+    return LAB_UNITS[aliasTarget];
+  }
+  const norm = lower.replace(/[\s\(\)\/]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+  return (
+    LAB_UNITS[trimmed] ||
+    LAB_UNITS[lower] ||
+    LAB_UNITS[norm] ||
+    Object.values(LAB_UNITS).find((u) => u.symbol.toLowerCase() === lower)
+  );
+}
+
 export interface ConversionResult {
   success: boolean;
   value: number;
@@ -84,11 +181,21 @@ export function convertUnit(
   fromUnitCode: string,
   toUnitCode: string
 ): ConversionResult {
-  const normFrom = fromUnitCode.toLowerCase().replace(/[\s\(\)\/]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
-  const normTo = toUnitCode.toLowerCase().replace(/[\s\(\)\/]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+  if (typeof value !== 'number' || isNaN(value) || !isFinite(value)) {
+    return {
+      success: false,
+      value,
+      fromUnit: fromUnitCode,
+      toUnit: toUnitCode,
+      category: 'dimensionless',
+      conversionFactor: 1,
+      explanationFa: 'مقدار عددی ورودی برای تبدیل واحد نامعتبر است.',
+      error: 'مقدار عددی نامعتبر است.'
+    };
+  }
 
-  const fromDef = LAB_UNITS[fromUnitCode] || LAB_UNITS[normFrom] || Object.values(LAB_UNITS).find(u => u.symbol.toLowerCase() === fromUnitCode.toLowerCase());
-  const toDef = LAB_UNITS[toUnitCode] || LAB_UNITS[normTo] || Object.values(LAB_UNITS).find(u => u.symbol.toLowerCase() === toUnitCode.toLowerCase());
+  const fromDef = resolveUnitDefinition(fromUnitCode);
+  const toDef = resolveUnitDefinition(toUnitCode);
 
   if (!fromDef || !toDef) {
     return {

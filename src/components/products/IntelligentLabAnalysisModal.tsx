@@ -336,8 +336,8 @@ export const IntelligentLabAnalysisModal: React.FC<IntelligentLabAnalysisModalPr
             <div>
               <h2 className="text-base font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <span>سامانه هوشمند اعتبارسنجی و تحلیل نتایج آزمایشگاه (Lab QC Intelligence)</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold">
-                  Part 29 • ISO 17025
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold">
+                  Internal QC • Non-Accredited
                 </span>
               </h2>
               <p className="text-xs text-stone-500">

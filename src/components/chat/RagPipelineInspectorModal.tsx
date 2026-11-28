@@ -44,6 +44,11 @@ interface RagPipelineInspectorModalProps {
     id: string;
     title: string;
     standardNumber?: string;
+    editionOrVersion?: string;
+    standardStatus?: string;
+    replacedByStandard?: string;
+    evidenceLimitations?: string;
+    sectionHeading?: string;
     sourceType: string;
     pageNumber?: number;
     snippet?: string;
@@ -267,14 +272,28 @@ export const RagPipelineInspectorModal: React.FC<RagPipelineInspectorModalProps>
                   {citedSources.map((src, idx) => (
                     <div
                       key={src.id || idx}
-                      className="p-3 bg-stone-50 dark:bg-stone-800/40 rounded-xl border border-stone-200 dark:border-stone-700 flex items-center justify-between"
+                      className="p-3 bg-stone-50 dark:bg-stone-800/40 rounded-xl border border-stone-200 dark:border-stone-700 flex items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
-                        <div className="font-bold text-xs text-stone-900 dark:text-stone-100 flex items-center gap-2">
+                        <div className="font-bold text-xs text-stone-900 dark:text-stone-100 flex flex-wrap items-center gap-2">
                           <span>{src.title}</span>
                           {src.standardNumber && (
                             <span className="px-1.5 py-0.5 text-[10px] bg-stone-200 dark:bg-stone-700 rounded font-mono" dir="ltr">
                               {src.standardNumber}
+                            </span>
+                          )}
+                          {src.editionOrVersion && (
+                            <span className="px-1.5 py-0.5 text-[10px] bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 rounded font-mono" dir="ltr">
+                              {src.editionOrVersion}
+                            </span>
+                          )}
+                          {src.standardStatus && (
+                            <span className={`px-1.5 py-0.5 text-[9px] rounded font-mono font-bold ${
+                              src.standardStatus === 'Current'
+                                ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+                                : 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300'
+                            }`}>
+                              {src.standardStatus}{src.replacedByStandard ? ` → ${src.replacedByStandard}` : ''}
                             </span>
                           )}
                           {src.isOcr && (
@@ -283,11 +302,21 @@ export const RagPipelineInspectorModal: React.FC<RagPipelineInspectorModalProps>
                             </span>
                           )}
                         </div>
+                        {src.sectionHeading && (
+                          <div className="text-[10px] text-emerald-700 dark:text-emerald-400">
+                            بخش/بند: {src.sectionHeading}
+                          </div>
+                        )}
+                        {src.evidenceLimitations && (
+                          <div className="text-[10px] text-amber-700 dark:text-amber-300">
+                            محدودیت دامنه: {src.evidenceLimitations}
+                          </div>
+                        )}
                         {src.snippet && (
                           <p className="text-[11px] text-stone-500 line-clamp-1">{src.snippet}</p>
                         )}
                       </div>
-                      <div className="text-left font-mono text-[10px] text-stone-400">
+                      <div className="text-left font-mono text-[10px] text-stone-400 shrink-0">
                         {src.pageNumber ? `ص ${src.pageNumber}` : 'پایگاه دانش'}
                       </div>
                     </div>
@@ -323,7 +352,7 @@ export const RagPipelineInspectorModal: React.FC<RagPipelineInspectorModalProps>
                         className="p-3 bg-stone-50 dark:bg-stone-800/40 rounded-xl border border-stone-200 dark:border-stone-700 transition-all space-y-2"
                       >
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold flex items-center justify-center">
                               {idx + 1}
                             </span>
@@ -333,6 +362,21 @@ export const RagPipelineInspectorModal: React.FC<RagPipelineInspectorModalProps>
                             {chunk.standardNumber && (
                               <span className="text-[10px] bg-stone-200 dark:bg-stone-700 px-1.5 py-0.5 rounded font-mono" dir="ltr">
                                 {chunk.standardNumber}
+                              </span>
+                            )}
+                            {chunk.editionOrVersion && (
+                              <span className="text-[10px] bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 px-1.5 py-0.5 rounded font-mono" dir="ltr">
+                                {chunk.editionOrVersion}
+                              </span>
+                            )}
+                            {chunk.standardStatus && chunk.standardStatus !== 'Current' && (
+                              <span className="text-[10px] bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200 px-1.5 py-0.5 rounded font-mono font-bold">
+                                {chunk.standardStatus}
+                              </span>
+                            )}
+                            {chunk.sectionHeading && (
+                              <span className="text-[10px] text-emerald-700 dark:text-emerald-400">
+                                ({chunk.sectionHeading})
                               </span>
                             )}
                             {chunk.pageNumber && (

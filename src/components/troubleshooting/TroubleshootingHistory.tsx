@@ -214,7 +214,7 @@ export const TroubleshootingHistory: React.FC<Props> = ({ onSelectSession, onNew
                 )}
 
                 <div className="flex items-center justify-between text-[11px] pt-1 text-stone-400">
-                  <span>منبع: {sess.primaryError?.source.standardCode || 'ISO 17025'}</span>
+                  <span>منبع: {sess.primaryError?.source.standardCode || 'GLP / Internal SOP'}</span>
                   <span className="text-emerald-600 font-semibold flex items-center gap-1">
                     مشاهده جزئیات
                     <ArrowRight className="w-3 h-3 rotate-180" />
@@ -232,8 +232,8 @@ export const TroubleshootingHistory: React.FC<Props> = ({ onSelectSession, onNew
           <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
             <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-4">
               <div>
-                <span className="text-[10px] font-bold text-emerald-600 uppercase">
-                  برگه رسمی گزارش عدم انطباق آزمایشگاه (ISO 17025 NCR)
+                <span className="text-[10px] font-bold text-amber-600 uppercase">
+                  پیش‌نویس گزارش داخلی عدم انطباق آزمایشگاه (Internal NCR Draft — فاقد اعتبارنامه ISO/IEC 17025)
                 </span>
                 <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
                   {selectedSessionForView.title}

@@ -1107,6 +1107,23 @@ export function createTestMockLabSession(): LabSession {
     standardTitleFa: 'روغن‌ها و چربی‌های خوراکی - اندازه‌گیری عدد اسیدی و اسیدیته آزاد',
     issuingOrganization: 'INSO',
     standardSector: 'general_sampling',
+    standardSnapshot: {
+      id: 'std-test-mock-av',
+      standardNumber: 'INSO 4179 / ISO 660 [TEST]',
+      titleFa: 'روغن‌ها و چربی‌های خوراکی - اندازه‌گیری عدد اسیدی و اسیدیته آزاد',
+      issuingOrganization: 'INSO',
+      jurisdiction: 'iranian_national',
+      lifecycleStatus: 'active',
+      acceptableLimits: [
+        {
+          id: 'step3_final_acid_value',
+          parameterNameFa: 'عدد اسیدی محاسبه‌شده (AV)',
+          limitSpecification: 'حداکثر 0.20',
+          unit: 'mg KOH/g',
+          notes: 'حداکثر حد مجاز عدد اسیدی روغن تصفیه‌شده در نمونه تست شبیه‌سازی‌شده [TEST-MOCK]'
+        }
+      ]
+    },
 
     requiredEquipment: [
       { id: 'eq_test_1', name: 'ترازوی تحلیلی ۴ رقم اعشار [TEST-MOCK]', isPrepared: true, calibrationInfo: 'کالیبره معتبر طبق گواهی CAL-TEST-2026' },

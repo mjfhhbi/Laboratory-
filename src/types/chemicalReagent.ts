@@ -77,6 +77,7 @@ export interface ChemicalSafetyNotes {
   };
   handlingPrecautions: string[];
   spillResponse: string;
+  wasteDisposal?: string;
   incompatibleWith: string[];
   exothermicWarning?: string;
 }
@@ -133,6 +134,7 @@ export interface ChemicalReagent {
   };
   notes?: string;
   isBenchmark: boolean;
+  isDemoInventory?: boolean;
   updatedAt: string;
 }
 

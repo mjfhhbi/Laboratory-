@@ -45,10 +45,15 @@ export function validateRagEvidence(
 
   let evidencePoints = 0;
 
-  // 1. Authoritative Standard Check (+35 pts)
+  const isOutdatedOrUnverifiedStatus = (status?: string) =>
+    status === 'Withdrawn' || status === 'Superseded' || status === 'Unverified' || status === 'Under Review';
+
+  // 1. Authoritative Standard Check (+35 pts) - Must NOT be Withdrawn/Superseded/Unverified/Under Review
   const authoritativeChunk = chunks.find(
     (c) =>
       ['inso_standard', 'iso_standard', 'aoac_method', 'codex_standard', 'official_regulatory'].includes(c.sourceType) &&
+      c.sourceConfidence !== 'unverified' &&
+      !isOutdatedOrUnverifiedStatus(c.standardStatus) &&
       c.finalRankScore > 0.25
   );
 
@@ -56,24 +61,21 @@ export function validateRagEvidence(
   if (hasAuthoritativeStandard) {
     evidencePoints += 35;
   } else {
-    missingFactors.push('عدم وجود استاندارد ملی رسمی (INSO) یا مرجع بین‌المللی مرتبط با این فرآورده در اسناد');
+    missingFactors.push('عدم وجود استاندارد ملی رسمی (INSO) یا مرجع بین‌المللی جاری و تأییدشده برای این فرآورده در اسناد');
   }
 
   // 2. Exact Numerical Limits & Specifications Check (+25 pts)
+  // Require real numeric quantities paired with units/bounds (never count bare words without numbers)
   const combinedText = chunks.map((c) => c.text).join(' ');
   const hasNumbersOrLimits =
-    /[\d٠-٩]+(?:\.[\d٠-٩]+)?\s*(?:درصد|%|میلی|گرم|g|mg|kg|ppm|cfu|dornic|ph|دقیقه|ثانیه|درجه|سلسیوس|°c)/i.test(
+    /[\d٠-٩]+(?:\.[\d٠-٩]+)?\s*(?:درصد|%|میلی‌گرم|میلی گرم|گرم|g|mg|kg|ppm|ppb|cfu|°d|دورنیک|ph|دقیقه|ثانیه|درجه|سلسیوس|°c|°brix)/i.test(
       combinedText
-    ) ||
-    combinedText.includes('حداکثر') ||
-    combinedText.includes('حداقل') ||
-    combinedText.includes('بیشینه') ||
-    combinedText.includes('کمینه');
+    );
 
   if (hasNumbersOrLimits) {
     evidencePoints += 25;
   } else if (intent.type === 'standard_compliance' || intent.type === 'formulation_calculation') {
-    missingFactors.push('عدم یافتن حدود عددی مشخص (بیشینه/کمینه یا واحد سنجش) در شواهد بازیابی‌شده');
+    missingFactors.push('عدم یافتن حدود عددی مشخص (عدد + واحد سنجش) در شواهد بازیابی‌شده');
   }
 
   // 3. Test Method / Protocol Verification (+20 pts)
@@ -92,30 +94,65 @@ export function validateRagEvidence(
   }
 
   // 4. Verification & Human Review Quality Check (+20 pts)
+  // Outdated (Withdrawn / Superseded) or Unverified / Under Review standards CANNOT count as verified current evidence.
   const hasHumanVerified = chunks.some(
-    (c) => (c.sourceConfidence === 'verified' || c.sourceConfidence === 'source_backed') && (!c.isOcr || c.isVerified)
+    (c) =>
+      c.sourceConfidence === 'verified' &&
+      (!c.isOcr || c.isVerified) &&
+      !isOutdatedOrUnverifiedStatus(c.standardStatus)
+  );
+  const hasSourceBacked = chunks.some(
+    (c) =>
+      (c.sourceConfidence === 'verified' || c.sourceConfidence === 'source_backed') &&
+      (!c.isOcr || c.isVerified) &&
+      c.standardStatus !== 'Withdrawn'
   );
 
   if (hasHumanVerified) {
     evidencePoints += 20;
+  } else if (hasSourceBacked) {
+    evidencePoints += 12;
+    missingFactors.push('منابع بازیابی‌شده در سطح Source-backed هستند یا تأییدیه رسمی استاندارد جاری (Current & Verified) ندارند');
   } else {
-    missingFactors.push('اطلاعات منحصراً از متن استخراج‌شده از تصویر (OCR) یا رکوردهای تاییدنشده تشکیل شده است');
+    missingFactors.push('اطلاعات منحصراً از متن OCR، منابع تاییدنشده (Unverified) یا استانداردهای منسوخ/جایگزین‌شده تشکیل شده است');
   }
 
-  // 5. Version Awareness & Deprecated Alert Check
+  // 5. Version Awareness & Deprecated/Unverified Alert Check
   for (const chunk of chunks) {
-    if (chunk.versionNotice) {
+    const outdatedStatus = isOutdatedOrUnverifiedStatus(chunk.standardStatus);
+    if (chunk.versionNotice || outdatedStatus) {
+      const replacementHint = chunk.replacedByStandard
+        ? ` — جایگزین جاری: ${chunk.replacedByStandard}`
+        : '';
       versionAlerts.push({
         standardNumber: chunk.standardNumber || 'نامشخص',
-        status: 'منسوخ یا جایگزین‌شده',
-        warningFa: chunk.versionNotice
+        status: chunk.standardStatus || 'نیازمند بررسی / جایگزین‌یافته',
+        warningFa:
+          chunk.versionNotice ||
+          `وضعیت این مدرک «${chunk.standardStatus}» است${replacementHint}. استفاده به‌عنوان مبنای رسمی تاییدشده مجاز نیست.`
       });
-      evidencePoints = Math.max(0, evidencePoints - 15);
+      evidencePoints = Math.max(
+        0,
+        evidencePoints - (chunk.standardStatus === 'Withdrawn' ? 35 : 20)
+      );
+    }
+    if (chunk.sourceConfidence === 'unverified' || chunk.standardStatus === 'Unverified') {
+      missingFactors.push(`قطعه «${chunk.sourceTitle}» در وضعیت تاییدنشده (Unverified) است`);
+    }
+    if (chunk.evidenceLimitations) {
+      missingFactors.push(chunk.evidenceLimitations);
     }
   }
 
   // 6. Intent-Specific Threshold Evaluation
-  let finalScore = Math.min(100, Math.max(0, evidencePoints));
+  const finalScore = Math.min(100, Math.max(0, evidencePoints));
+  const hasBlockingVersionAlert = versionAlerts.length > 0;
+  const allUnverifiedOrWithdrawn = chunks.every(
+    (c) =>
+      c.sourceConfidence === 'unverified' ||
+      c.standardStatus === 'Withdrawn' ||
+      c.standardStatus === 'Unverified'
+  );
 
   // Determine Level & Strategy
   let level: RagEvidenceValidationResult['level'] = 'insufficient';
@@ -124,23 +161,29 @@ export function validateRagEvidence(
   let rationaleFa = '';
   let warningNoticeFa: string | undefined;
 
-  if (finalScore >= 65 && hasAuthoritativeStandard) {
+  if (
+    finalScore >= 65 &&
+    hasAuthoritativeStandard &&
+    hasHumanVerified &&
+    !hasBlockingVersionAlert &&
+    !allUnverifiedOrWithdrawn
+  ) {
     level = 'sufficient';
     tier = 'VERIFIED';
     strategy = 'grounded_verified';
-    rationaleFa = `شواهد کافی و موثق: استاندارد رسمی ${authoritativeChunk?.standardNumber || authoritativeChunk?.sourceTitle} به همراه حدود و روش آزمون معتبر یافت شد.`;
-  } else if (finalScore >= (config.minEvidenceScore || 35)) {
+    rationaleFa = `شواهد کافی و موثق: استاندارد رسمی جاری ${authoritativeChunk?.standardNumber || authoritativeChunk?.sourceTitle}${authoritativeChunk?.editionOrVersion ? ` (${authoritativeChunk.editionOrVersion})` : ''} به همراه حدود و روش آزمون معتبر یافت شد.`;
+  } else if (finalScore >= (config.minEvidenceScore || 35) && !allUnverifiedOrWithdrawn) {
     level = 'partial';
     tier = 'SUPPORTED';
     strategy = 'cautious_partial';
-    rationaleFa = 'شواهد علمی جزئی: بخشی از مفاهیم در پایگاه دانش موجود است، اما استاندارد رسمی قطعی یا کلیه پارامترهای عددی پوشش داده نشده‌اند.';
-    warningNoticeFa = `شواهد جزئی: برای این استعلام، ${missingFactors.join(' و ')} یافت نگردید. لطفاً مشخصات دقیق‌تر نمونه را وارد کرده یا استاندارد مربوطه را بررسی نمایید.`;
+    rationaleFa = 'شواهد علمی جزئی: بخشی از مفاهیم در پایگاه دانش موجود است، اما استاندارد رسمی جاری/تأییدشده یا کلیه پارامترهای عددی/محدودیت‌های ماتریس پوشش داده نشده‌اند. تایید قطعی امکان‌پذیر نیست.';
+    warningNoticeFa = `عدم امکان تایید قطعی (شواهد جزئی): ${missingFactors.slice(0, 3).join('؛ ')}. لطفاً متن کامل استاندارد رسمی جاری یا مشخصات ماتریس نمونه را بررسی نمایید.`;
   } else {
     level = 'insufficient';
     tier = 'UNVERIFIED';
     strategy = 'unverified_warning';
-    rationaleFa = 'کمبود شواهد قطعی: مراجع معتبر در پایگاه دانش کافی نیستند. استناد به عنوان فکت آزمایشگاهی مجاز نیست.';
-    warningNoticeFa = 'اعلام کمبود منبع رسمی: مدارک موجود در پایگاه دانش برای ارائه پاسخ قطعی آزمایشگاهی کافی نیست. پاسخ زیر به صورت عمومی و با برچسب Unverified ارائه می‌گردد.';
+    rationaleFa = 'شواهد کافی یا استاندارد جاری و تاییدشده در پایگاه دانش وجود ندارد؛ پاسخ قطعی و تایید آزمایشگاهی صادر نمی‌شود.';
+    warningNoticeFa = 'اعلام کمبود/نامعتبر بودن منبع رسمی: مدارک موجود در پایگاه دانش برای تایید قطعی آزمایشگاهی کافی نیست (یا منسوخ/تاییدنشده است). استناد قطعی متوقف شد و موارد زیر صرفاً جهت راهنمایی کلی با برچسب Unverified ارائه می‌شود.';
   }
 
   return {

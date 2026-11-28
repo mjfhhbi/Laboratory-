@@ -165,9 +165,10 @@ export const PROBLEM_MATRIX_MASS_BALANCE: MscEngineeringProblem = {
 
     const { x, det, steps, condNumber } = solve3x3Gaussian(A, b);
 
-    const x1_cream = Math.max(0, x[0]);
-    const x2_skim = Math.max(0, x[1]);
-    const x3_powder = Math.max(0, x[2]);
+    const x1_cream = x[0];
+    const x2_skim = x[1];
+    const x3_powder = x[2];
+    const isPhysicallyInfeasible = x1_cream < -1e-6 || x2_skim < -1e-6 || x3_powder < -1e-6;
 
     return {
       problemId: 'matrix_mass_balance_3x3',
@@ -181,7 +182,7 @@ export const PROBLEM_MATRIX_MASS_BALANCE: MscEngineeringProblem = {
           title: 'محاسبه دترمینان ماتریس ضرایب سیستم (تست معین بودن)',
           formulaLatex: '\\det(A) = a_{11}(a_{22}a_{33} - a_{23}a_{32}) - a_{12}(a_{21}a_{33} - a_{23}a_{31}) + a_{13}(a_{21}a_{32} - a_{22}a_{31})',
           substitutionLatex: `\\det(A) = ${det.toFixed(5)}`,
-          resultLatex: `\\det(A) = ${det.toFixed(4)} \\neq 0 \\implies \\text{دستگاه دارای جواب یکتا است.}`
+          resultLatex: `\\det(A) = ${det.toFixed(4)} \\neq 0 \\implies \\text{دستگاه دارای جواب ریاضی یکتا است.}`
         },
         {
           stepNumber: 2,
@@ -195,12 +196,16 @@ export const PROBLEM_MATRIX_MASS_BALANCE: MscEngineeringProblem = {
           title: 'جانشانی پسرو و استخراج اوزان جریان‌های ورودی',
           formulaLatex: 'x_3 = \\frac{b\'_3}{a\'_{33}}, \\quad x_2 = \\frac{b\'_2 - a\'_{23}x_3}{a\'_{22}}, \\quad x_1 = \\frac{b\'_1 - a\'_{12}x_2 - a\'_{13}x_3}{a\'_{11}}',
           substitutionLatex: `x_1 = ${x1_cream.toFixed(2)}\\text{ kg}, \\; x_2 = ${x2_skim.toFixed(2)}\\text{ kg}, \\; x_3 = ${x3_powder.toFixed(2)}\\text{ kg}`,
-          resultLatex: `\\sum x_i = ${(x1_cream + x2_skim + x3_powder).toFixed(2)}\\text{ kg}`
+          resultLatex: isPhysicallyInfeasible
+            ? `\\text{ناممکن فیزیکی: حداقل یک جریان منفی است} \\; (\\sum x_i = ${(x1_cream + x2_skim + x3_powder).toFixed(2)}\\text{ kg})`
+            : `\\sum x_i = ${(x1_cream + x2_skim + x3_powder).toFixed(2)}\\text{ kg}`
         }
       ],
       finalResult: {
         value: `${x1_cream.toFixed(1)} خامه + ${x2_skim.toFixed(1)} پس‌چرخ + ${x3_powder.toFixed(1)} پودر`,
-        displayFormatted: `خامه: ${x1_cream.toFixed(1)} kg | شیر پس‌چرخ: ${x2_skim.toFixed(1)} kg | پودر شیر: ${x3_powder.toFixed(1)} kg`,
+        displayFormatted: isPhysicallyInfeasible
+          ? `ناممکن فیزیکی (جریان منفی): خامه ${x1_cream.toFixed(1)} kg | پس‌چرخ ${x2_skim.toFixed(1)} kg | پودر ${x3_powder.toFixed(1)} kg`
+          : `خامه: ${x1_cream.toFixed(1)} kg | شیر پس‌چرخ: ${x2_skim.toFixed(1)} kg | پودر شیر: ${x3_powder.toFixed(1)} kg`,
         unit: 'kg',
         significantDigits: 4
       },

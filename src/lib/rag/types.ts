@@ -73,6 +73,10 @@ export interface RagRankedChunk {
   sourceTitle: string;
   sourceType: ScientificSourceType;
   standardNumber?: string;
+  editionOrVersion?: string;
+  standardStatus?: string;
+  replacedByStandard?: string;
+  evidenceLimitations?: string;
   pageNumber?: number;
   sectionHeading?: string;
   text: string;
@@ -118,6 +122,11 @@ export interface RagCitedSourceItem {
   id: string;
   title: string;
   standardNumber?: string;
+  editionOrVersion?: string;
+  standardStatus?: string;
+  replacedByStandard?: string;
+  evidenceLimitations?: string;
+  sectionHeading?: string;
   sourceType: string;
   year?: string;
   authorOrOrganization?: string;
@@ -139,6 +148,11 @@ export interface RagPipelineTrace {
     id: string;
     title: string;
     standardNumber?: string;
+    editionOrVersion?: string;
+    standardStatus?: string;
+    replacedByStandard?: string;
+    evidenceLimitations?: string;
+    sectionHeading?: string;
     pageNumber?: number;
     score: number;
     type: string;

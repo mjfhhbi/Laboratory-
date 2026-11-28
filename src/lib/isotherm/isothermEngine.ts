@@ -113,11 +113,11 @@ export function fitGABModel(points: IsothermPoint[]): IsothermModelResult {
   const radical = beta * beta - 4 * alpha * gamma;
   if (radical >= 0 && gamma > 0) {
     const candidateK = (Math.sqrt(radical) - beta) / (2 * gamma);
-    if (candidateK > 0.4 && candidateK <= 1.0) {
+    if (candidateK > 0.1 && candidateK <= 1.0) {
       const candidateC = (beta / (gamma * candidateK)) + 2.0;
-      if (candidateC > 1.0) {
+      if (candidateC > 0.2) {
         const candidateM0 = 1.0 / (gamma * candidateC * candidateK);
-        if (candidateM0 > 1.0 && candidateM0 < 30.0) {
+        if (candidateM0 > 0) {
           K = candidateK;
           C = candidateC;
           m0 = candidateM0;
@@ -127,21 +127,30 @@ export function fitGABModel(points: IsothermPoint[]): IsothermModelResult {
     }
   }
 
-  // Non-linear refinement grid search if polynomial method was outside physical bounds
+  const gabSse = (p: number[]): number => {
+    const [m0Val, cVal, kVal] = p;
+    if (m0Val <= 1e-6 || cVal <= 1e-4 || kVal <= 1e-4 || kVal >= 0.9999) return 1e30;
+    let sse = 0;
+    for (let i = 0; i < points.length; i++) {
+      const aw = points[i].waterActivity;
+      const denom = (1 - kVal * aw) * (1 - kVal * aw + cVal * kVal * aw);
+      if (denom <= 1e-12) return 1e30;
+      const pred = (m0Val * cVal * kVal * aw) / denom;
+      const err = points[i].moistureContent - pred;
+      sse += err * err;
+    }
+    return Number.isFinite(sse) ? sse : 1e30;
+  };
+
+  // Fallback coarse grid search if polynomial method failed
   if (!isAnalyticalSuccess) {
-    let bestR2 = -Infinity;
-    for (let candidateM = 3.0; candidateM <= 15.0; candidateM += 0.5) {
-      for (let candidateK = 0.65; candidateK <= 0.98; candidateK += 0.03) {
-        for (let candidateC of [5.0, 10.0, 20.0, 50.0, 100.0]) {
-          const testPred = points.map(p => {
-            const aw = p.waterActivity;
-            const pred = (candidateM * candidateC * candidateK * aw) / 
-              ((1 - candidateK * aw) * (1 - candidateK * aw + candidateC * candidateK * aw));
-            return { aw, predictedM: pred };
-          });
-          const { rSquared } = computeIsothermMetrics(points, testPred);
-          if (rSquared > bestR2) {
-            bestR2 = rSquared;
+    let bestGridSse = Infinity;
+    for (let candidateM = 2.0; candidateM <= 25.0; candidateM += 1.5) {
+      for (let candidateK = 0.55; candidateK <= 0.98; candidateK += 0.04) {
+        for (const candidateC of [3.0, 8.0, 15.0, 35.0, 80.0]) {
+          const sse = gabSse([candidateM, candidateC, candidateK]);
+          if (sse < bestGridSse) {
+            bestGridSse = sse;
             m0 = candidateM;
             K = candidateK;
             C = candidateC;
@@ -149,6 +158,21 @@ export function fitGABModel(points: IsothermPoint[]): IsothermModelResult {
         }
       }
     }
+  }
+
+  // Nonlinear least-squares Nelder-Mead refinement on GAB SSE
+  const refinedGab = runNelderMead(
+    [
+      [m0, C, K],
+      [m0 * 1.15, C, K],
+      [m0, C * 1.2, K],
+      [m0, C, Math.min(0.99, K * 1.05)]
+    ],
+    gabSse,
+    180
+  );
+  if (refinedGab.val < 1e29) {
+    [m0, C, K] = refinedGab.params;
   }
 
   const fittedCurvePoints = points.map(p => {
@@ -252,9 +276,14 @@ export function fitBETModel(points: IsothermPoint[]): IsothermModelResult {
     return { aw, predictedM: pred };
   });
 
-  // Calculate metrics on the valid BET range
+  // Calculate metrics strictly aligned against activePoints in the BET range
+  const activePredicted = activePoints.map(p => {
+    const aw = p.waterActivity;
+    const pred = (m0 * C * aw) / ((1 - aw) * (1 - aw + C * aw));
+    return { aw, predictedM: pred };
+  });
   const { rSquared, rmse, meanRelativeErrorPercent, fitQualityCategoryFa } = 
-    computeIsothermMetrics(activePoints, fittedCurvePoints.slice(0, activePoints.length));
+    computeIsothermMetrics(activePoints, activePredicted);
 
   return {
     modelType: 'bet',
@@ -513,39 +542,75 @@ export function fitLangmuirModel(points: IsothermPoint[]): IsothermModelResult {
  */
 export function fitPelegModel(points: IsothermPoint[]): IsothermModelResult {
   // Non-linear optimization: n1 < 1.0 (governs low-aw convexity) and n2 > 1.0 (governs high-aw upturn)
-  let bestK1 = 10.0;
+  // Exploits separability: for fixed (n1, n2), m = k1*aw^n1 + k2*aw^n2 is linear in (k1, k2)
+  const solveLinearK = (n1: number, n2: number): { k1: number; k2: number; sse: number } => {
+    if (n1 <= 0.01 || n1 >= 0.99 || n2 <= 1.01 || n2 >= 12.0) {
+      return { k1: 0, k2: 0, sse: 1e30 };
+    }
+    let s11 = 0, s12 = 0, s22 = 0, sy1 = 0, sy2 = 0;
+    for (let i = 0; i < points.length; i++) {
+      const a1 = Math.pow(points[i].waterActivity, n1);
+      const a2 = Math.pow(points[i].waterActivity, n2);
+      const y = points[i].moistureContent;
+      s11 += a1 * a1;
+      s12 += a1 * a2;
+      s22 += a2 * a2;
+      sy1 += a1 * y;
+      sy2 += a2 * y;
+    }
+    const det = s11 * s22 - s12 * s12;
+    if (Math.abs(det) < 1e-14) return { k1: 0, k2: 0, sse: 1e30 };
+    const k1 = (sy1 * s22 - sy2 * s12) / det;
+    const k2 = (s11 * sy2 - s12 * sy1) / det;
+    if (k1 <= 0 || k2 <= 0) return { k1, k2, sse: 1e30 };
+    let sse = 0;
+    for (let i = 0; i < points.length; i++) {
+      const pred = k1 * Math.pow(points[i].waterActivity, n1) + k2 * Math.pow(points[i].waterActivity, n2);
+      const err = points[i].moistureContent - pred;
+      sse += err * err;
+    }
+    return { k1, k2, sse: Number.isFinite(sse) ? sse : 1e30 };
+  };
+
+  let bestSse = Infinity;
+  let bestK1 = 5.0;
+  let bestK2 = 10.0;
   let bestN1 = 0.4;
-  let bestK2 = 15.0;
-  let bestN2 = 3.5;
-  let bestR2 = -Infinity;
+  let bestN2 = 3.0;
+  const n1Grid = [0.2, 0.35, 0.5, 0.65, 0.8];
+  const n2Grid = [1.5, 2.5, 3.5, 5.0, 7.0];
+  for (const n1 of n1Grid) {
+    for (const n2 of n2Grid) {
+      const res = solveLinearK(n1, n2);
+      if (res.sse < bestSse) {
+        bestSse = res.sse;
+        bestK1 = res.k1;
+        bestK2 = res.k2;
+        bestN1 = n1;
+        bestN2 = n2;
+      }
+    }
+  }
 
-  // Grid scan
-  const k1Candidates = [4.0, 8.0, 12.0, 16.0];
-  const n1Candidates = [0.25, 0.45, 0.65];
-  const k2Candidates = [8.0, 15.0, 25.0, 40.0];
-  const n2Candidates = [2.0, 3.5, 5.5];
-
-  k1Candidates.forEach(k1 => {
-    n1Candidates.forEach(n1 => {
-      k2Candidates.forEach(k2 => {
-        n2Candidates.forEach(n2 => {
-          const testPred = points.map(p => {
-            const aw = p.waterActivity;
-            const pred = k1 * Math.pow(aw, n1) + k2 * Math.pow(aw, n2);
-            return { aw, predictedM: pred };
-          });
-          const { rSquared } = computeIsothermMetrics(points, testPred);
-          if (rSquared > bestR2) {
-            bestR2 = rSquared;
-            bestK1 = k1;
-            bestN1 = n1;
-            bestK2 = k2;
-            bestN2 = n2;
-          }
-        });
-      });
-    });
-  });
+  // Refine (n1, n2) via 2D Nelder-Mead with exact analytical (k1, k2) inner solve
+  const refinedExp = runNelderMead(
+    [
+      [bestN1, bestN2],
+      [Math.min(0.95, bestN1 + 0.08), bestN2],
+      [bestN1, bestN2 + 0.4]
+    ],
+    (p) => solveLinearK(p[0], p[1]).sse,
+    140
+  );
+  if (refinedExp.val < bestSse) {
+    const finalRes = solveLinearK(refinedExp.params[0], refinedExp.params[1]);
+    if (finalRes.sse < 1e29) {
+      bestN1 = refinedExp.params[0];
+      bestN2 = refinedExp.params[1];
+      bestK1 = finalRes.k1;
+      bestK2 = finalRes.k2;
+    }
+  }
 
   const fittedCurvePoints = points.map(p => {
     const aw = p.waterActivity;
@@ -715,4 +780,58 @@ function solve3x3Matrix(A: number[][], b: number[]): number[] {
   }
 
   return x;
+}
+
+/**
+ * Constrained Nelder-Mead Simplex Nonlinear Optimizer
+ */
+function runNelderMead(
+  initialSimplex: number[][],
+  objective: (p: number[]) => number,
+  maxIter: number = 150
+): { params: number[]; val: number } {
+  const dim = initialSimplex[0].length;
+  const simplex = initialSimplex.map((p) => ({ params: [...p], val: objective(p) }));
+
+  for (let iter = 0; iter < maxIter; iter++) {
+    simplex.sort((a, b) => a.val - b.val);
+    if (Math.abs(simplex[dim].val - simplex[0].val) < 1e-12) break;
+
+    const centroid = new Array(dim).fill(0);
+    for (let i = 0; i < dim; i++) {
+      for (let d = 0; d < dim; d++) centroid[d] += simplex[i].params[d];
+    }
+    for (let d = 0; d < dim; d++) centroid[d] /= dim;
+
+    const worst = simplex[dim];
+    const reflect = centroid.map((c, d) => c + (c - worst.params[d]));
+    const fReflect = objective(reflect);
+
+    if (fReflect < simplex[0].val) {
+      const expand = centroid.map((c, d) => c + 2.0 * (reflect[d] - c));
+      const fExpand = objective(expand);
+      simplex[dim] = fExpand < fReflect ? { params: expand, val: fExpand } : { params: reflect, val: fReflect };
+    } else if (fReflect < simplex[dim - 1].val) {
+      simplex[dim] = { params: reflect, val: fReflect };
+    } else {
+      const contract =
+        fReflect < worst.val
+          ? centroid.map((c, d) => c + 0.5 * (reflect[d] - c))
+          : centroid.map((c, d) => c + 0.5 * (worst.params[d] - c));
+      const fContract = objective(contract);
+      if (fContract < Math.min(fReflect, worst.val)) {
+        simplex[dim] = { params: contract, val: fContract };
+      } else {
+        for (let i = 1; i <= dim; i++) {
+          simplex[i].params = simplex[i].params.map((v, d) =>
+            simplex[0].params[d] + 0.5 * (v - simplex[0].params[d])
+          );
+          simplex[i].val = objective(simplex[i].params);
+        }
+      }
+    }
+  }
+
+  simplex.sort((a, b) => a.val - b.val);
+  return simplex[0];
 }

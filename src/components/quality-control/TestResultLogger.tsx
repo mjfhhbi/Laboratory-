@@ -123,7 +123,7 @@ export const TestResultLogger: React.FC<TestResultLoggerProps> = ({
     ) {
       return {
         status: 'in_spec_warning',
-        messageFa: `منطبق بر استاندارد اما در ناحیه هشدار آماری (Warning Zone 2SD). نیاز به پایش در بهمن‌های آتی.`
+        messageFa: `منطبق بر استاندارد اما در ناحیه هشدار آماری (Warning Zone 2SD). نیاز به پایش در بچ‌های آتی.`
       };
     }
 
@@ -211,8 +211,8 @@ export const TestResultLogger: React.FC<TestResultLoggerProps> = ({
             </p>
           </div>
 
-          <span className="px-3 py-1 bg-slate-800 rounded-full text-xs font-mono font-bold text-emerald-400 border border-slate-700 shrink-0">
-            ISO 17025 Compliant
+          <span className="px-3 py-1 bg-slate-800 rounded-full text-xs font-mono font-bold text-amber-300 border border-slate-700 shrink-0">
+            Internal QC Draft (Non-Accredited)
           </span>
         </div>
 
@@ -222,7 +222,7 @@ export const TestResultLogger: React.FC<TestResultLoggerProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
               <label className="text-xs font-bold text-slate-800 block">
-                ۱. انتخاب نمونه و بهمن هدف (Target Sample & Batch):
+                ۱. انتخاب نمونه و بچ هدف (Target Sample & Batch):
               </label>
               <select
                 id="select-qc-sample-target"
@@ -232,14 +232,14 @@ export const TestResultLogger: React.FC<TestResultLoggerProps> = ({
               >
                 {samples.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.sampleCode} | {s.productNameFa} (بهمن: {s.batchNumber})
+                    {s.sampleCode} | {s.productNameFa} (بچ: {s.batchNumber})
                   </option>
                 ))}
               </select>
               {activeSample && (
                 <div className="text-[11px] text-slate-600 flex items-center justify-between pt-1 border-t border-slate-200/60">
                   <span>ماتریس: {activeSample.sampleMatrixFa}</span>
-                  <span className="font-mono">بهمن: {activeSample.batchNumber}</span>
+                  <span className="font-mono">بچ: {activeSample.batchNumber}</span>
                 </div>
               )}
             </div>
@@ -310,6 +310,12 @@ export const TestResultLogger: React.FC<TestResultLoggerProps> = ({
                         </span>
                       )}
                     </div>
+                    {verifiedLimit.verificationStatus && verifiedLimit.verificationStatus !== 'verified_official' && (
+                      <div className="mt-2 p-2 bg-amber-50 border border-amber-300 rounded-lg text-[11px] text-amber-950">
+                        <strong>وضعیت ممیزی استاندارد: </strong>
+                        {verifiedLimit.verificationNoteFa || 'شماره بند یا جدول نیازمند تطبیق نهایی با متن رسمی استاندارد ملی است.'}
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="p-2.5 bg-white/90 rounded-xl border border-amber-200 text-amber-950 font-bold text-xs flex items-center gap-2">
@@ -321,7 +327,9 @@ export const TestResultLogger: React.FC<TestResultLoggerProps> = ({
 
               {verifiedLimit && verifiedLimit.historicalMean && (
                 <div className="bg-white p-3 rounded-xl border border-indigo-100 text-center text-xs space-y-0.5 shrink-0">
-                  <span className="text-[10px] text-slate-500 block">خط مبنای آماری خط تولید (CRM):</span>
+                  <span className="text-[10px] text-slate-500 block">
+                    {verifiedLimit.isDemoSpcBaseline ? 'خط مبنای آماری نمونه آموزشی (Demo SPC):' : 'خط مبنای آماری خط تولید (CRM):'}
+                  </span>
                   <div className="font-mono font-bold text-indigo-950">
                     Mean: {verifiedLimit.historicalMean} ± {verifiedLimit.historicalSD}
                   </div>
@@ -590,7 +598,7 @@ export const TestResultLogger: React.FC<TestResultLoggerProps> = ({
                 className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-2 shadow-sm"
               >
                 <Save className="w-4 h-4" />
-                ثبت و الصاق به گواهی آنالیز بهمن (Save Result)
+                ثبت و الصاق به گواهی آنالیز بچ (Save Result)
               </button>
             </div>
           </div>
