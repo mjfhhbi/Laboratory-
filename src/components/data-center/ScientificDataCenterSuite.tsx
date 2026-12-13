@@ -948,28 +948,30 @@ export const ScientificDataCenterSuite: React.FC = () => {
               <div className="p-4 border-b border-stone-800">
                 <h4 className="font-semibold text-stone-200 text-sm">پارامترهای تخمین‌زده‌شده مدل و مفهوم فیزیکی</h4>
               </div>
-              <table className="w-full text-right text-sm text-stone-300">
-                <thead className="bg-stone-800/60 text-xs text-stone-400">
-                  <tr>
-                    <th className="p-3">نماد</th>
-                    <th className="p-3">عنوان پارامتر</th>
-                    <th className="p-3">مقدار تخمینی</th>
-                    <th className="p-3">معنای فیزیکی و آزمایشگاهی</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-800 font-mono">
-                  {Object.entries(regressionResult.parameters).map(([k, p]) => (
-                    <tr key={k} className="hover:bg-stone-800/30">
-                      <td className="p-3 text-emerald-400 font-bold">{p.symbol}</td>
-                      <td className="p-3 font-sans">{p.nameFa}</td>
-                      <td className="p-3 text-stone-100">{p.value.toFixed(5)}</td>
-                      <td className="p-3 font-sans text-stone-400 text-xs">
-                        پارامتر برازش‌شده بر مبنای کمینه‌سازی خطای مربعات (Least Squares)
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-right text-sm text-stone-300">
+                  <thead className="bg-stone-800/60 text-xs text-stone-400">
+                    <tr>
+                      <th className="p-3">نماد</th>
+                      <th className="p-3">عنوان پارامتر</th>
+                      <th className="p-3">مقدار تخمینی</th>
+                      <th className="p-3">معنای فیزیکی و آزمایشگاهی</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-stone-800 font-mono">
+                    {Object.entries(regressionResult.parameters).map(([k, p]) => (
+                      <tr key={k} className="hover:bg-stone-800/30">
+                        <td className="p-3 text-emerald-400 font-bold">{p.symbol}</td>
+                        <td className="p-3 font-sans">{p.nameFa}</td>
+                        <td className="p-3 text-stone-100">{p.value.toFixed(5)}</td>
+                        <td className="p-3 font-sans text-stone-400 text-xs">
+                          پارامتر برازش‌شده بر مبنای کمینه‌سازی خطای مربعات (Least Squares)
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
@@ -1021,36 +1023,38 @@ export const ScientificDataCenterSuite: React.FC = () => {
 
                 {/* ANOVA Table */}
                 <div className="border border-stone-800 rounded-xl overflow-hidden">
-                  <table className="w-full text-right text-xs text-stone-300">
-                    <thead className="bg-stone-800 text-stone-400">
-                      <tr>
-                        <th className="p-3">منبع تغییرات (Source)</th>
-                        <th className="p-3">مجموع مربعات (SS)</th>
-                        <th className="p-3">درجات آزادی (df)</th>
-                        <th className="p-3">میانگین مربعات (MS)</th>
-                        <th className="p-3">آماره F</th>
-                        <th className="p-3">p-value</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-800 font-mono">
-                      <tr>
-                        <td className="p-3 font-sans font-medium text-stone-200">بین گروه‌ها (تیمار)</td>
-                        <td className="p-3">{anovaResult.ssBetween}</td>
-                        <td className="p-3">{anovaResult.dfBetween}</td>
-                        <td className="p-3">{anovaResult.msBetween}</td>
-                        <td className="p-3 font-bold text-emerald-400">{anovaResult.fStatistic}</td>
-                        <td className="p-3 font-bold text-emerald-400">{anovaResult.pValue.toExponential(3)}</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 font-sans font-medium text-stone-200">درون گروه‌ها (خطای آزمایش)</td>
-                        <td className="p-3">{anovaResult.ssWithin}</td>
-                        <td className="p-3">{anovaResult.dfWithin}</td>
-                        <td className="p-3">{anovaResult.msWithin}</td>
-                        <td className="p-3">—</td>
-                        <td className="p-3">—</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-right text-xs text-stone-300">
+                      <thead className="bg-stone-800 text-stone-400">
+                        <tr>
+                          <th className="p-3">منبع تغییرات (Source)</th>
+                          <th className="p-3">مجموع مربعات (SS)</th>
+                          <th className="p-3">درجات آزادی (df)</th>
+                          <th className="p-3">میانگین مربعات (MS)</th>
+                          <th className="p-3">آماره F</th>
+                          <th className="p-3">p-value</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-800 font-mono">
+                        <tr>
+                          <td className="p-3 font-sans font-medium text-stone-200">بین گروه‌ها (تیمار)</td>
+                          <td className="p-3">{anovaResult.ssBetween}</td>
+                          <td className="p-3">{anovaResult.dfBetween}</td>
+                          <td className="p-3">{anovaResult.msBetween}</td>
+                          <td className="p-3 font-bold text-emerald-400">{anovaResult.fStatistic}</td>
+                          <td className="p-3 font-bold text-emerald-400">{anovaResult.pValue.toExponential(3)}</td>
+                        </tr>
+                        <tr>
+                          <td className="p-3 font-sans font-medium text-stone-200">درون گروه‌ها (خطای آزمایش)</td>
+                          <td className="p-3">{anovaResult.ssWithin}</td>
+                          <td className="p-3">{anovaResult.dfWithin}</td>
+                          <td className="p-3">{anovaResult.msWithin}</td>
+                          <td className="p-3">—</td>
+                          <td className="p-3">—</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
 
                 <div className="p-3 rounded-lg bg-stone-800/50 text-xs text-stone-300">

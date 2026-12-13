@@ -472,40 +472,42 @@ export const CentralEvidenceHubView: React.FC = () => {
                     <Scale className="w-4 h-4 text-emerald-600" />
                     <span>ممیزی داده‌های عددی و حدود استاندارد:</span>
                   </h4>
-                  <table className="w-full text-xs text-right border-collapse">
-                    <thead>
-                      <tr className="border-b border-stone-200 dark:border-stone-800 text-stone-500 text-[11px]">
-                        <th className="py-1">پارامتر</th>
-                        <th className="py-1">مقدار ادعا</th>
-                        <th className="py-1">وضعیت انطباق</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
-                      {report.numericalClaimsAudit.map((item, idx) => (
-                        <tr key={idx} className="py-1.5">
-                          <td className="py-1.5 font-semibold text-stone-800 dark:text-stone-200">
-                            {item.parameterName}
-                          </td>
-                          <td className="py-1.5 font-mono text-stone-700 dark:text-stone-300">
-                            {item.claimedValue} {item.unit || ''}
-                          </td>
-                          <td className="py-1.5">
-                            {item.isCompliantWithSource ? (
-                              <span className="text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                {item.standardLimit}
-                              </span>
-                            ) : (
-                              <span className="text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1">
-                                <AlertTriangle className="w-3.5 h-3.5" />
-                                {item.standardLimit}
-                              </span>
-                            )}
-                          </td>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs text-right border-collapse">
+                      <thead>
+                        <tr className="border-b border-stone-200 dark:border-stone-800 text-stone-500 text-[11px]">
+                          <th className="py-1">پارامتر</th>
+                          <th className="py-1">مقدار ادعا</th>
+                          <th className="py-1">وضعیت انطباق</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
+                        {report.numericalClaimsAudit.map((item, idx) => (
+                          <tr key={idx} className="py-1.5">
+                            <td className="py-1.5 font-semibold text-stone-800 dark:text-stone-200">
+                              {item.parameterName}
+                            </td>
+                            <td className="py-1.5 font-mono text-stone-700 dark:text-stone-300">
+                              {item.claimedValue} {item.unit || ''}
+                            </td>
+                            <td className="py-1.5">
+                              {item.isCompliantWithSource ? (
+                                <span className="text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  {item.standardLimit}
+                                </span>
+                              ) : (
+                                <span className="text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1">
+                                  <AlertTriangle className="w-3.5 h-3.5" />
+                                  {item.standardLimit}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </div>

@@ -557,7 +557,7 @@ export const MultiFormulationCompareModal: React.FC<MultiFormulationCompareModal
                   <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">
                     شاخص‌های ترکیبی و اقتصادی
                   </h4>
-                  <div className="overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-700">
+                  <div className="overflow-x-auto rounded-2xl border border-stone-200 dark:border-stone-700">
                     <table className="w-full text-xs text-right">
                       <thead className="bg-stone-100 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 font-semibold border-b border-stone-200 dark:border-stone-700">
                         <tr>
@@ -603,7 +603,7 @@ export const MultiFormulationCompareModal: React.FC<MultiFormulationCompareModal
                   <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">
                     مقایسه ماتریسی درصد مواد اولیه (%)
                   </h4>
-                  <div className="overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-700">
+                  <div className="overflow-x-auto rounded-2xl border border-stone-200 dark:border-stone-700">
                     <table className="w-full text-xs text-right">
                       <thead className="bg-stone-100 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 font-semibold border-b border-stone-200 dark:border-stone-700">
                         <tr>

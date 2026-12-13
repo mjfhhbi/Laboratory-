@@ -161,7 +161,7 @@ export const CorrelationRegressionSection: React.FC<CorrelationRegressionSection
               <span className="text-slate-400 font-mono text-[11px]">N = {points.length} مشاهدات</span>
             </div>
 
-            <div className="max-h-48 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+            <div className="max-h-48 overflow-auto rounded-lg border border-slate-200 bg-white">
               <table className="w-full text-right text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-100/80 border-b border-slate-200 font-semibold text-slate-600">

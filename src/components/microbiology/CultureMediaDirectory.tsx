@@ -205,7 +205,7 @@ export const CultureMediaDirectory: React.FC = () => {
                   </span>
                   <span className="font-mono text-stone-500">pH نهایی در ۲۵ درجه: {selectedMedia.finalPhAt25C}</span>
                 </h4>
-                <div className="border border-stone-200 dark:border-stone-800 rounded-xl overflow-hidden">
+                <div className="border border-stone-200 dark:border-stone-800 rounded-xl overflow-x-auto">
                   <table className="w-full text-right text-xs">
                     <thead className="bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-b border-stone-200 dark:border-stone-800">
                       <tr>

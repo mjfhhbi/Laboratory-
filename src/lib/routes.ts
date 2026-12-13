@@ -38,7 +38,7 @@ export const NAVIGATION_ITEMS: NavItem[] = [
         englishTitle: 'Lab Execution',
         path: '/laboratory',
         iconName: 'FlaskConical',
-        description: 'جریان ۷ مرحله‌ای اجرای آزمون و صدور برگه رسمی آنالیز'
+        description: 'جریان ۷ مرحله‌ای اجرای آزمون و صدور پیش‌نویس برگه آنالیز (CoA Draft)'
       },
       {
         id: 'experiments',
@@ -292,7 +292,7 @@ export const QUICK_ACCESS_ITEMS: QuickAccessItem[] = [
     englishTitle: 'Digital Laboratory',
     path: '/laboratory',
     iconName: 'FlaskConical',
-    description: 'گردش کار ۷ مرحله‌ای آزمون، ثبت تکرارها و صدور برگه رسمی آنالیز (COA)',
+    description: 'گردش کار ۷ مرحله‌ای آزمون، ثبت تکرارها و صدور پیش‌نویس برگه آنالیز (CoA Draft)',
     category: 'lab',
     accentColor: 'teal',
     badge: 'گردش کار'

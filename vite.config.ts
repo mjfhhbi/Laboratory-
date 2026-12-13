@@ -60,6 +60,30 @@ export default defineConfig(() => {
     build: {
       rollupOptions: {
         external: ['/pyodide/pyodide.mjs'],
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/react-router')) {
+              return 'react-vendor';
+            }
+            if (id.includes('/recharts/') || id.includes('/d3-')) {
+              return 'charts-vendor';
+            }
+            if (id.includes('/xlsx/')) {
+              return 'xlsx-vendor';
+            }
+            if (id.includes('/katex/') || id.includes('/react-markdown/') || id.includes('/remark-') || id.includes('/unified/') || id.includes('/mdast-') || id.includes('/micromark')) {
+              return 'markdown-math';
+            }
+            if (id.includes('/@google/genai/')) {
+              return 'ai-sdk';
+            }
+            if (id.includes('/lucide-react/') || id.includes('/motion/') || id.includes('/framer-motion/')) {
+              return 'ui-motion';
+            }
+            return undefined;
+          }
+        }
       },
     },
     server: {

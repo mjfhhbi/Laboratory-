@@ -191,7 +191,7 @@ export const MicrobialCalculationEngine: React.FC = () => {
                 </button>
               </div>
 
-              <div className="border border-stone-200 dark:border-stone-800 rounded-xl overflow-hidden">
+              <div className="border border-stone-200 dark:border-stone-800 rounded-xl overflow-x-auto">
                 <table className="w-full text-right text-xs">
                   <thead className="bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-b border-stone-200 dark:border-stone-800">
                     <tr>

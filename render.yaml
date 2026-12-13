@@ -1,0 +1,24 @@
+# Render Blueprint for FoodSci AI (Full-Stack Node.js + Express + React PWA + Pyodide)
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: foodsci-ai
+    runtime: node
+    plan: free
+    region: oregon
+    autoDeploy: false
+    buildCommand: npm install --include=dev && npm run pyodide:restore && npm run build
+    startCommand: NODE_OPTIONS=--max-old-space-size=384 npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_MODEL
+        value: gemini-4-hydrogen
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

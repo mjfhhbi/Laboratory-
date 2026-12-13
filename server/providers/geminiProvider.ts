@@ -11,7 +11,8 @@ export class GeminiAIProvider implements AIProvider {
   private client: GoogleGenAI | null = null;
 
   public get modelId(): string {
-    return process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+    const configured = (process.env.GEMINI_MODEL || '').trim();
+    return configured || 'gemini-4-hydrogen';
   }
 
   private getClient(): GoogleGenAI {
@@ -143,11 +144,21 @@ export class GeminiAIProvider implements AIProvider {
     return contents;
   }
 
+  private sanitizeErrorText(msg: string): string {
+    return msg
+      .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED_KEY]')
+      .replace(/([?&]key=)[^&\s]+/gi, '$1[REDACTED]')
+      .replace(/(Bearer\s+)[A-Za-z0-9._-]+/gi, '$1[REDACTED]')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 180);
+  }
+
   /**
    * Translates raw API errors into clean, informative Persian error descriptions
    */
   private formatApiError(error: unknown): Error {
-    const rawMsg = error instanceof Error ? error.message : String(error);
+    const rawMsg = this.sanitizeErrorText(error instanceof Error ? error.message : String(error));
     console.error('[GeminiAIProvider Error]:', rawMsg);
 
     // Rate Limit / Quota Exceeded
@@ -173,6 +184,29 @@ export class GeminiAIProvider implements AIProvider {
     return new Error(`خطای ارتباط با سرور Gemini: ${rawMsg}`);
   }
 
+  private buildGenerateConfig(request: ChatRequestDto, model: string, signal?: AbortSignal) {
+    const config: {
+      systemInstruction: string;
+      abortSignal?: AbortSignal;
+      temperature?: number;
+    } = {
+      systemInstruction: this.getSystemInstruction(request),
+    };
+
+    if (signal) {
+      config.abortSignal = signal;
+    }
+
+    // Gemini 4 models (gemini-4-hydrogen/neon/argon/carbon) deprecate temperature sampling
+    const isGemini4Model = /^gemini-4-/i.test(model);
+    const rawTemp = request.context?.temperature;
+    if (!isGemini4Model && typeof rawTemp === 'number' && Number.isFinite(rawTemp)) {
+      config.temperature = Math.min(1, Math.max(0, rawTemp));
+    }
+
+    return config;
+  }
+
   /**
    * Generates a non-streaming response
    */
@@ -189,10 +223,7 @@ export class GeminiAIProvider implements AIProvider {
       const response = await ai.models.generateContent({
         model,
         contents,
-        config: {
-          systemInstruction: this.getSystemInstruction(request),
-          temperature: request.context?.temperature ?? 0.4
-        }
+        config: this.buildGenerateConfig(request, model, signal),
       });
 
       const replyText = response.text?.trim();
@@ -200,6 +231,7 @@ export class GeminiAIProvider implements AIProvider {
       const ragReferences = request.context?.ragGrounding?.citedSources?.map(
         (s) => `${s.title}${s.standardNumber ? ` (${s.standardNumber})` : ''}`
       );
+      const references = ragReferences && ragReferences.length > 0 ? ragReferences : [];
 
       // Empty response fallback management
       if (!replyText) {
@@ -208,7 +240,7 @@ export class GeminiAIProvider implements AIProvider {
           reply: 'مدل هوش مصنوعی پاسخی برای این پرسش ارائه نکرد. لطفاً پرسش خود را با جزئیات بیشتر مطرح نمایید.',
           model,
           timestamp: new Date().toISOString(),
-          references: ragReferences && ragReferences.length > 0 ? ragReferences : ['INSO / Codex Standards']
+          references,
         };
       }
 
@@ -217,9 +249,7 @@ export class GeminiAIProvider implements AIProvider {
         reply: replyText,
         model,
         timestamp: new Date().toISOString(),
-        references: ragReferences && ragReferences.length > 0 
-          ? ragReferences 
-          : ['استانداردهای ملی ایران (INSO)', 'کدکس بین‌المللی (Codex Alimentarius)', 'AOAC International']
+        references,
       };
     } catch (error) {
       throw this.formatApiError(error);
@@ -246,10 +276,7 @@ export class GeminiAIProvider implements AIProvider {
       const streamResponse = await ai.models.generateContentStream({
         model,
         contents,
-        config: {
-          systemInstruction: this.getSystemInstruction(request),
-          temperature: request.context?.temperature ?? 0.4
-        }
+        config: this.buildGenerateConfig(request, model, signal),
       });
 
       let fullAccumulatedText = '';
@@ -281,10 +308,7 @@ export class GeminiAIProvider implements AIProvider {
       const ragReferences = request.context?.ragGrounding?.citedSources?.map(
         (s) => `${s.title}${s.standardNumber ? ` (${s.standardNumber})` : ''}`
       );
-
-      const references = ragReferences && ragReferences.length > 0
-        ? ragReferences
-        : ['استانداردهای ملی ایران (INSO)', 'کدکس بین‌المللی (Codex Alimentarius)', 'AOAC International'];
+      const references = ragReferences && ragReferences.length > 0 ? ragReferences : [];
 
       // Send final completion chunk
       onChunk({

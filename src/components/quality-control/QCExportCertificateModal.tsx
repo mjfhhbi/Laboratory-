@@ -145,15 +145,24 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Top Control Bar */}
-        <div className="bg-slate-900 text-white p-4 px-6 flex items-center justify-between border-b border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <Award className="w-5 h-5 text-emerald-400" />
-            <h3 className="font-bold text-sm sm:text-base">
-              پیش‌نویس گواهی آنالیز بچ و کنترل کیفیت (Draft CoA Report)
-            </h3>
+        <div className="bg-slate-900 text-white p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Award className="w-5 h-5 text-emerald-400 shrink-0" />
+              <h3 className="font-bold text-sm sm:text-base truncate">
+                پیش‌نویس گواهی آنالیز بچ و کنترل کیفیت (Draft CoA Report)
+              </h3>
+            </div>
+            <button
+              onClick={onClose}
+              className="sm:hidden p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors shrink-0"
+              aria-label="بستن پنجره"
+            >
+              ✕
+            </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleCopyJson}
               className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border border-slate-700"
@@ -188,7 +197,8 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
 
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors ml-2"
+              className="hidden sm:inline-flex p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors ml-2"
+              aria-label="بستن پنجره"
             >
               ✕
             </button>
@@ -344,7 +354,7 @@ export const QCExportCertificateModal: React.FC<QCExportCertificateModalProps> =
             </div>
 
             {/* Traceability Footer with Sign-off */}
-            <div className="border-t-2 border-slate-200 pt-6 grid grid-cols-2 gap-6 text-xs">
+            <div className="border-t-2 border-slate-200 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
               <div className="space-y-2">
                 <span className="font-bold text-slate-800 block">تاییدیه کارشناس آنالیست:</span>
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">

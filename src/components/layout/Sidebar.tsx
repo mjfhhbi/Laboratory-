@@ -109,11 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
                 <div className="flex items-center">
                   <NavLink
                     to={item.path}
-                    onClick={() => {
-                      if (!hasSub) {
-                        onCloseMobile();
-                      }
-                    }}
+                    onClick={onCloseMobile}
                     className={`flex-1 flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors ${
                       isHighlighted
                         ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-semibold'

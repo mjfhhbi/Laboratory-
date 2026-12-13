@@ -110,7 +110,7 @@ export const ChatPage: React.FC = () => {
                 sourceType: 'inso_standard',
                 year: '1394',
                 authorOrOrganization: 'سازمان ملی استاندارد ایران',
-                hasPdf: true,
+                hasPdf: false,
                 confidenceLevel: 'verified'
               },
               {
@@ -120,7 +120,7 @@ export const ChatPage: React.FC = () => {
                 sourceType: 'iso_standard',
                 year: '2018',
                 authorOrOrganization: 'ISO',
-                hasPdf: true,
+                hasPdf: false,
                 confidenceLevel: 'verified'
               },
               {
@@ -130,7 +130,7 @@ export const ChatPage: React.FC = () => {
                 sourceType: 'codex_standard',
                 year: '1995',
                 authorOrOrganization: 'Codex Alimentarius',
-                hasPdf: true,
+                hasPdf: false,
                 confidenceLevel: 'verified'
               }
             ]
@@ -585,7 +585,7 @@ export const ChatPage: React.FC = () => {
       />
 
       {/* Chat Master Container */}
-      <div className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-xs overflow-hidden flex relative h-[calc(100vh-210px)] min-h-[580px]">
+      <div className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-xs overflow-hidden flex relative h-[calc(100dvh-190px)] min-h-[420px] sm:min-h-[540px]">
         {/* Responsive Sidebar */}
         <ChatSidebar
           conversations={conversations}
@@ -646,7 +646,7 @@ export const ChatPage: React.FC = () => {
                       content: streamingText || '...',
                       timestamp: new Date().toISOString(),
                       metadata: {
-                        model: streamingMetadata?.model || 'Google Gemini 3.7 Flash',
+                        model: streamingMetadata?.model || 'Google Gemini 4 Flash',
                         referenceDocs: streamingMetadata?.references
                       }
                     }}
